@@ -130,3 +130,81 @@ a { text-decoration: none; }
   .avatar-circle { width: 30px; height: 30px; }
   .footer-year { display: none; }
 }
+
+/* GLOBAL DARK THEME — no white/light surfaces anywhere in the app */
+:root {
+  color-scheme: dark;
+  background: #0b1220;
+  color: #e7edf6;
+  --navy: #0b1424;
+  --navy-soft: #14233b;
+  --orange: #ed963f;
+  --green: #43a875;
+  --blue: #4598ca;
+  --yellow: #f2c34d;
+  --muted: #9aa9bd;
+  --line: #26364b;
+}
+html, body, #root, body, .app-shell, .app-main-column, .app-content {
+  background-color: #0b1220 !important;
+  color: #e7edf6;
+}
+body { color-scheme: dark; }
+.app-header, .app-footer {
+  background: #101c2e !important;
+  border-color: #26364b !important;
+}
+.app-header { box-shadow: 0 1px 0 rgba(0,0,0,.18); }
+.header-heading h1, .footer-brand { color: #edf3fb !important; }
+.header-eyebrow, .app-footer p, .footer-year { color: #91a2b8 !important; }
+.account-email, .app-footer > a { color: #c3cfdd !important; }
+.avatar-circle { background: #193d35 !important; color: #75d6a0 !important; }
+.mobile-menu-button { background: #17263b !important; border-color: #34465e !important; }
+.mobile-menu-button span { background: #e7edf6 !important; }
+
+/* Replace common light Tailwind surfaces across every route and component. */
+[class~="bg-white"], [class*="bg-white/"], [class~="bg-surface"],
+[class~="bg-paper"], [class~="bg-slate-50"], [class~="bg-gray-50"],
+[class~="bg-zinc-50"], [class~="bg-neutral-50"] {
+  background-color: #142238 !important;
+}
+[class~="text-ink"] { color: #e7edf6 !important; }
+[class~="text-slatewick"], [class*="text-slate-500"], [class*="text-gray-500"],
+[class*="text-slate-600"], [class*="text-gray-600"] { color: #9aa9bd !important; }
+[class*="border-slate-200"], [class*="border-slate-300"],
+[class*="border-gray-200"], [class*="border-gray-300"] { border-color: #304158 !important; }
+[class*="hover:bg-ink/5"]:hover, [class*="hover:bg-slate-50"]:hover {
+  background-color: #20334d !important;
+}
+
+/* Form controls and native widgets */
+input, textarea, select {
+  color-scheme: dark;
+  color: #edf3fb !important;
+  background-color: #101d30 !important;
+  border-color: #354760 !important;
+}
+input::placeholder, textarea::placeholder { color: #8293aa !important; opacity: 1; }
+input:focus, textarea:focus, select:focus {
+  border-color: #4598ca !important;
+  box-shadow: 0 0 0 2px rgba(69,152,202,.18) !important;
+}
+option { color: #edf3fb; background: #142238; }
+label, [class~="text-ink"] { color: #e7edf6; }
+
+/* Cards, tables, empty states, dialogs, and common data surfaces */
+[class*="rounded-xl"][class*="border"], [class*="rounded-2xl"][class*="border"],
+[class*="rounded-lg"][class*="border"] {
+  border-color: #2a3b52;
+}
+table, thead, tbody, tr, td, th { border-color: #2a3b52 !important; }
+thead, th { color: #c8d4e3; }
+hr { border-color: #2a3b52; }
+::selection { color: #fff; background: #315f86; }
+:focus-visible { outline-color: rgba(69,152,202,.75); }
+
+/* Keep coloured status indicators vibrant against dark surfaces. */
+[class*="bg-red-50"], [class*="bg-green-50"], [class*="bg-blue-50"],
+[class*="bg-yellow-50"], [class*="bg-amber-50"], [class*="bg-emerald-50"] {
+  filter: brightness(.72) saturate(1.12);
+}
