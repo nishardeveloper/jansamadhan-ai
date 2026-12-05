@@ -1,0 +1,155 @@
+import { api, tokenStore } from "./client";
+import type {
+  AnalyticsSummary, Grievance, GrievanceCategory, GrievanceDetail, GrievanceList,
+  GrievancePriority, GrievanceStatus, NotificationItem, User,
+} from "../types";
+
+// ---------- Auth ----------
+export async function register(data: { full_name: string; email: string; phone?: string; password: string }) {
+  return api.request<User>("/api/auth/register", { method: "POST", json: data, auth: false });
+}
+
+export async function login(email: string, password: string) {
+  const tokens = await api.request<{ access_token: string; refresh_token: string }>(
+    "/api/auth/login", { method: "POST", json: { email, password }, auth: false },
+  );
+  tokenStore.set(tokens.access_token, tokens.refresh_token);
+  return tokens;
+}
+
+export async function logout() {
+  const refresh_token = tokenStore.getRefresh();
+  if (refresh_token) {
+    try {
+      await api.request("/api/auth/logout", { method: "POST", json: { refresh_token }, auth: false });
+    } catch {
+      /* best-effort; clear local tokens regardless */
+    }
+  }
+  tokenStore.clear();
+}
+
+export async function me() {
+  return api.request<User>("/api/auth/me");
+}
+
+export async function requestPasswordReset(email: string) {
+  return api.request<{ message: string; demo_reset_token?: string }>(
+    "/api/auth/password-reset/request", { method: "POST", json: { email }, auth: false },
+  );
+}
+
+export async function confirmPasswordReset(reset_token: string, new_password: string) {
+  return api.request<{ message: string }>(
+    "/api/auth/password-reset/confirm", { method: "POST", json: { reset_token, new_password }, auth: false },
+  );
+}
+
+// ---------- Grievances (citizen) ----------
+export interface CreateGrievanceInput {
+  title: string;
+  description: string;
+  category?: GrievanceCategory;
+  area_name?: string;
+  address_text?: string;
+  latitude?: number;
+  longitude?: number;
+  consent_location?: boolean;
+  consent_image?: boolean;
+  image?: File | null;
+}
+
+export async function createGrievance(input: CreateGrievanceInput) {
+  const form = new FormData();
+  form.set("title", input.title);
+  form.set("description", input.description);
+  if (input.category) form.set("category", input.category);
+  if (input.area_name) form.set("area_name", input.area_name);
+  if (input.address_text) form.set("address_text", input.address_text);
+  if (input.latitude !== undefined) form.set("latitude", String(input.latitude));
+  if (input.longitude !== undefined) form.set("longitude", String(input.longitude));
+  form.set("consent_location", String(!!input.consent_location));
+  form.set("consent_image", String(!!input.consent_image));
+  if (input.image) form.set("image", input.image);
+  return api.request<GrievanceDetail>("/api/grievances", { method: "POST", form });
+}
+
+export async function listMyGrievances(params: {
+  status?: GrievanceStatus; category?: GrievanceCategory; search?: string; page?: number; page_size?: number;
+} = {}) {
+  return api.request<GrievanceList>("/api/grievances/mine", { query: params as Record<string, string> });
+}
+
+export async function getGrievance(id: string) {
+  return api.request<GrievanceDetail>(`/api/grievances/${id}`);
+}
+
+export async function confirmDuplicate(id: string, confirmed: boolean) {
+  return api.request<Grievance>(`/api/grievances/${id}/duplicate`, { method: "PATCH", json: { confirmed } });
+}
+
+export async function submitFeedback(id: string, rating: number, comment?: string) {
+  return api.request(`/api/grievances/${id}/feedback`, { method: "POST", json: { rating, comment } });
+}
+
+export async function nearbyGrievances(lat: number, lng: number, radius_m = 1000) {
+  return api.request<Grievance[]>("/api/grievances/nearby", { query: { lat, lng, radius_m } });
+}
+
+// ---------- Admin ----------
+export async function adminListGrievances(params: {
+  status?: GrievanceStatus; category?: GrievanceCategory; priority?: GrievancePriority;
+  area_name?: string; search?: string; page?: number; page_size?: number;
+} = {}) {
+  return api.request<GrievanceList>("/api/admin/grievances", { query: params as Record<string, string> });
+}
+
+export async function adminListAdmins() {
+  return api.request<User[]>("/api/admin/admins");
+}
+
+export async function adminAssign(id: string, admin_id: string) {
+  return api.request<Grievance>(`/api/admin/grievances/${id}/assign`, { method: "PATCH", json: { admin_id } });
+}
+
+export async function adminUpdateStatus(id: string, new_status: GrievanceStatus, note?: string) {
+  return api.request<Grievance>(`/api/admin/grievances/${id}/status`, { method: "PATCH", json: { new_status, note } });
+}
+
+export async function adminUpdatePriority(id: string, priority: GrievancePriority) {
+  return api.request<Grievance>(`/api/admin/grievances/${id}/priority`, { method: "PATCH", json: { priority } });
+}
+
+// ---------- Analytics ----------
+export async function analyticsSummary() {
+  return api.request<AnalyticsSummary>("/api/analytics/summary");
+}
+
+// ---------- Notifications ----------
+export async function listNotifications() {
+  return api.request<NotificationItem[]>("/api/notifications");
+}
+
+export async function markNotificationRead(id: string) {
+  return api.request<NotificationItem>(`/api/notifications/${id}/read`, { method: "PATCH" });
+}
+
+// ---------- AI assist ----------
+export async function draftComplaint(raw_text: string, target_language?: "en" | "hi") {
+  return api.request<{
+    drafted_text: string; detected_language: string; suggested_category: GrievanceCategory;
+    category_confidence: number; category_source: string; used_llm: boolean; notes: string;
+  }>("/api/ai/draft-complaint", { method: "POST", json: { raw_text, target_language } });
+}
+
+export async function askCivicQuestion(question: string) {
+  return api.request<{ answer: string; source_title: string | null; used_llm: boolean; disclaimer: string }>(
+    "/api/ai/ask", { method: "POST", json: { question } },
+  );
+}
+
+export function uploadUrl(imagePath: string): string {
+  // backend stores paths like "app/uploads/xyz.jpg", served at /uploads/xyz.jpg
+  const filename = imagePath.split("/").pop();
+  return `${api.API_BASE_URL}/uploads/${filename}`;
+}

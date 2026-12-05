@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+
+# Env files (real secrets) - .env.example files ARE tracked
+.env
+backend/.env
+frontend/.env
+!*.env.example
+
+# Node
+node_modules/
+frontend/dist/
+
+# Backend runtime data
+backend/app/uploads/*
+!backend/app/uploads/.gitkeep
+backend/jansamadhan.db
+backend/app/ml/model.joblib
+backend/app/ml/evaluation_report.json
+backend/app/ml/data/synthetic_complaints.csv
+
+# OS / editor
+.DS_Store
+.vscode/
+*.log

@@ -1,0 +1,60 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: jansamadhan
+      POSTGRES_PASSWORD: jansamadhan_dev_pw
+      POSTGRES_DB: jansamadhan_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - jansamadhan_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jansamadhan -d jansamadhan_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg2://jansamadhan:jansamadhan_dev_pw@db:5432/jansamadhan_db
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY in your .env before running compose}
+      CORS_ORIGINS: http://localhost:5173,http://localhost:3000,http://localhost
+      ENVIRONMENT: development
+      DEBUG: "true"
+      # Optional — leave unset to run with the deterministic AI fallback:
+      LLM_API_BASE_URL: ${LLM_API_BASE_URL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL_NAME: ${LLM_MODEL_NAME:-}
+      CV_API_BASE_URL: ${CV_API_BASE_URL:-}
+      CV_API_KEY: ${CV_API_KEY:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM_ADDRESS: ${SMTP_FROM_ADDRESS:-}
+    ports:
+      - "8000:8000"
+    volumes:
+      - jansamadhan_uploads:/app/app/uploads
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: http://localhost:8000
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+
+volumes:
+  jansamadhan_pgdata:
+  jansamadhan_uploads:

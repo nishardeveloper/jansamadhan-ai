@@ -1,0 +1,22 @@
+[
+  {
+    "title": "How grievance categories are typically handled (example guide)",
+    "text": "Garbage and sanitation complaints are usually routed to the local municipal sanitation department. Pothole and drainage complaints are usually routed to the public works/roads department. Water supply and electricity complaints are usually routed to the respective state utility board. This is general example guidance bundled with the demo deployment, not a live feed from any government system."
+  },
+  {
+    "title": "What happens after I submit a grievance (example guide)",
+    "text": "After submission, a complaint typically moves through these states: submitted, assigned, in progress, and resolved (or rejected, with a reason, if it cannot be actioned). You can track every status change in your complaint's timeline. This platform does not claim a complaint was forwarded to any real government department unless a real integration has been configured for this deployment."
+  },
+  {
+    "title": "Tips for writing an effective grievance (example guide)",
+    "text": "Clear complaints include: the exact location (landmark or address), how long the issue has existed, whether it is a safety hazard, and a photo if possible. Avoid including personal financial information or identity document numbers in the description field."
+  },
+  {
+    "title": "Duplicate complaints (example guide)",
+    "text": "If several residents report the same pothole or the same blocked drain, the system will suggest that your new complaint may be a duplicate of an existing one nearby. You choose whether to confirm it as a duplicate or submit it as a separate issue — duplicates are never merged automatically."
+  },
+  {
+    "title": "Privacy of uploaded photos and location (example guide)",
+    "text": "Photos and precise location are only attached to a complaint if you explicitly consent at submission time. You can request export or deletion of your account data at any time from your profile."
+  }
+]
