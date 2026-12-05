@@ -1,16 +1,31 @@
-import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { Button } from "./ui";
 
-function NavItem({ to, children }: { to: string; children: React.ReactNode }) {
+function BrandMark() {
+  return (
+    <span className="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 40 40" fill="none">
+        <rect x="1" y="1" width="38" height="38" rx="12" fill="currentColor" />
+        <path d="M10 27V13h3.2l6.8 8.2V13h3.1v14h-3l-7-8.4V27H10Z" fill="white" />
+        <path d="M26 13h4v4h-4z" fill="#F4A340" />
+        <path d="M26 19h4v8h-4z" fill="#55A878" />
+      </svg>
+    </span>
+  );
+}
+
+function NavItem({ to, children, icon }: { to: string; children: React.ReactNode; icon: string }) {
   return (
     <NavLink
       to={to}
-      className={({ isActive }) =>
-        `rounded-md px-3 py-2 text-sm font-medium transition ${isActive ? "bg-ink text-white" : "text-ink hover:bg-ink/5"}`
-      }
+      end={to === "/"}
+      className={({ isActive }) => `sidebar-link ${isActive ? "sidebar-link-active" : ""}`}
     >
-      {children}
+      <span className="sidebar-link-icon" aria-hidden="true">{icon}</span>
+      <span>{children}</span>
+      {to === "/submit" && <span className="sidebar-link-dot" />}
     </NavLink>
   );
 }
@@ -18,55 +33,117 @@ function NavItem({ to, children }: { to: string; children: React.ReactNode }) {
 export function Layout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   async function handleLogout() {
     await logout();
+    setMobileOpen(false);
     navigate("/");
   }
 
+  const pageNames: Record<string, string> = {
+    "/": "Welcome",
+    "/login": "Sign in",
+    "/register": "Create account",
+    "/forgot-password": "Reset password",
+    "/dashboard": "My dashboard",
+    "/submit": "Report an issue",
+    "/admin": "Administration",
+    "/admin/analytics": "Analytics",
+    "/privacy": "Privacy & terms",
+  };
+  const pageTitle = pageNames[location.pathname] || (location.pathname.startsWith("/grievances/") ? "Complaint details" : "JanSamadhan AI");
+
   return (
-    <div className="flex min-h-screen flex-col bg-paper">
-      <header className="border-b border-slate-200 bg-surface">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-          <Link to="/" className="flex items-center gap-2">
-            <span className="font-display text-lg font-semibold text-ink">JanSamadhan</span>
-            <span className="rounded bg-marigold/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-marigold">AI</span>
-          </Link>
-          <nav className="flex items-center gap-1">
-            {user?.role === "citizen" && (
-              <>
-                <NavItem to="/dashboard">My complaints</NavItem>
-                <NavItem to="/submit">Report an issue</NavItem>
-              </>
-            )}
-            {user?.role === "admin" && (
-              <>
-                <NavItem to="/admin">Admin dashboard</NavItem>
-                <NavItem to="/admin/analytics">Analytics</NavItem>
-              </>
-            )}
-            {user ? (
-              <Button variant="ghost" onClick={handleLogout} className="ml-2">
-                Log out
-              </Button>
-            ) : (
-              <>
-                <NavItem to="/login">Log in</NavItem>
-                <Button variant="primary" className="ml-2" onClick={() => navigate("/register")}>
-                  Get started
-                </Button>
-              </>
-            )}
-          </nav>
+    <div className="app-shell">
+      {mobileOpen && <button className="mobile-scrim" aria-label="Close navigation" onClick={() => setMobileOpen(false)} />}
+      <aside className={`app-sidebar ${mobileOpen ? "app-sidebar-open" : ""}`}>
+        <Link to="/" className="brand-lockup" onClick={() => setMobileOpen(false)}>
+          <BrandMark />
+          <span className="brand-copy">
+            <strong>JanSamadhan</strong>
+            <small>AI · CITIZEN SERVICES</small>
+          </span>
+        </Link>
+
+        <div className="sidebar-section-label">WORKSPACE</div>
+        <nav className="sidebar-nav" aria-label="Main navigation">
+          {!user && <NavItem to="/" icon="⌂">Home</NavItem>}
+          {user?.role === "citizen" && (
+            <>
+              <NavItem to="/dashboard" icon="▦">Overview</NavItem>
+              <NavItem to="/submit" icon="＋">Report an issue</NavItem>
+              <NavItem to="/dashboard" icon="▤">My complaints</NavItem>
+            </>
+          )}
+          {user?.role === "admin" && (
+            <>
+              <NavItem to="/admin" icon="▦">Admin overview</NavItem>
+              <NavItem to="/admin/analytics" icon="◫">Analytics</NavItem>
+            </>
+          )}
+          {!user && (
+            <>
+              <NavItem to="/login" icon="↗">Sign in</NavItem>
+              <NavItem to="/register" icon="＋">Create account</NavItem>
+            </>
+          )}
+        </nav>
+
+        <div className="sidebar-bottom">
+          <div className="sidebar-help-card">
+            <span className="help-card-icon">✦</span>
+            <strong>Need a hand?</strong>
+            <p>Learn how to report and track a civic issue.</p>
+            <Link to={user?.role === "citizen" ? "/submit" : "/register"} onClick={() => setMobileOpen(false)}>
+              Get started <span>→</span>
+            </Link>
+          </div>
+          <div className="sidebar-footnote">
+            <span className="live-dot" /> DEMO ENVIRONMENT
+          </div>
         </div>
-      </header>
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
-        <Outlet />
-      </main>
-      <footer className="border-t border-slate-200 bg-surface px-4 py-6 text-center text-xs text-slatewick">
-        JanSamadhan AI — a demo civic grievance platform. Not affiliated with any government body.{" "}
-        <Link to="/privacy" className="underline">Privacy &amp; Terms</Link>
-      </footer>
+      </aside>
+
+      <div className="app-main-column">
+        <header className="app-header">
+          <div className="header-left">
+            <button className="mobile-menu-button" aria-label="Open navigation" onClick={() => setMobileOpen(true)}>
+              <span /><span /><span />
+            </button>
+            <div className="header-heading">
+              <span className="header-eyebrow">JAN SAMADHAN / INDIA</span>
+              <h1>{pageTitle}</h1>
+            </div>
+          </div>
+          <div className="header-actions">
+            <span className="header-trust"><span className="live-dot" /> Public service demo</span>
+            {user ? (
+              <div className="account-area">
+                <span className="avatar-circle">{(user.email || "U").slice(0, 1).toUpperCase()}</span>
+                <span className="account-email">{user.email}</span>
+                <Button variant="ghost" onClick={handleLogout} className="header-logout">Log out</Button>
+              </div>
+            ) : (
+              <Button variant="primary" onClick={() => navigate("/register")} className="header-cta">Get started <span>→</span></Button>
+            )}
+          </div>
+        </header>
+
+        <main className="app-content">
+          <div className="content-frame">
+            <Outlet />
+          </div>
+        </main>
+
+        <footer className="app-footer">
+          <div className="footer-brand"><BrandMark /><span>JanSamadhan AI</span></div>
+          <p>A civic grievance demonstration platform. Not affiliated with any government body.</p>
+          <Link to="/privacy">Privacy &amp; Terms <span>↗</span></Link>
+          <span className="footer-year">© {new Date().getFullYear()}</span>
+        </footer>
+      </div>
     </div>
   );
 }
