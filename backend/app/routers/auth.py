@@ -56,6 +56,10 @@ def login(payload: UserLogin, request: Request, db: Session = Depends(get_db)):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Incorrect email or password")
     if not user.is_active:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Account is deactivated")
+    forwarded = request.headers.get("x-forwarded-for", "")
+    ip_address = forwarded.split(",")[0].strip() if forwarded else (request.client.host if request.client else None)
+    db.add(LoginHistory(user_id=user.id, ip_address=ip_address, user_agent=(request.headers.get("user-agent") or "")[:300] or None))
+    db.commit()
     return _issue_tokens(db, user)
 
 
