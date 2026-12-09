@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     # --- Core ---
-    APP_NAME: str = "JanSamadhan AI"
+    APP_NAME: str = "JanSamadhan"
     ENVIRONMENT: str = "development"
     DEBUG: bool = True
 
