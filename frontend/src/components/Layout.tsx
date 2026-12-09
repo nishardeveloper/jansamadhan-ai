@@ -96,6 +96,7 @@ export function Layout() {
     "/admin/users": "Users & login activity",
     "/community": "Community",
     "/messages": "Messages",
+    "/calendar": "Government calendar",
     "/privacy": "Privacy & terms",
   };
   const pageTitle = pageNames[location.pathname] || (location.pathname.startsWith("/grievances/") ? "Complaint details" : "JanSamadhan");
@@ -114,10 +115,12 @@ export function Layout() {
 
         <div className="sidebar-section-label">WORKSPACE</div>
         <nav className="sidebar-nav" aria-label="Main navigation">
-          {!user && <NavItem to="/" icon="⌂" onNavigate={() => setMobileOpen(false)}>Home</NavItem>}
+          {!user && <NavItem to="/" icon="⌂" onNavigate={() => setMobileOpen(false)}>Home</NavItem>
+          <NavItem to="/calendar" icon="▦" onNavigate={() => setMobileOpen(false)}>Sarkari calendar</NavItem>}
           {user?.role === "citizen" && (
             <>
               <NavItem to="/dashboard" icon="▦" onNavigate={() => setMobileOpen(false)}>Overview</NavItem>
+              <NavItem to="/calendar" icon="▦" onNavigate={() => setMobileOpen(false)}>Sarkari calendar</NavItem>
               <NavItem to="/submit" icon="＋" onNavigate={() => setMobileOpen(false)}>Report an issue</NavItem>
               <NavItem to="/dashboard" icon="▤" onNavigate={() => setMobileOpen(false)}>My complaints</NavItem>
               <NavItem to="/community" icon="◎" onNavigate={() => setMobileOpen(false)}>Community</NavItem>
@@ -127,6 +130,7 @@ export function Layout() {
           {user?.role === "admin" && (
             <>
               <NavItem to="/admin" icon="▦" onNavigate={() => setMobileOpen(false)}>Admin overview</NavItem>
+              <NavItem to="/calendar" icon="▦" onNavigate={() => setMobileOpen(false)}>Sarkari calendar</NavItem>
               <NavItem to="/admin/analytics" icon="◫" onNavigate={() => setMobileOpen(false)}>Analytics</NavItem>
               <NavItem to="/admin/users" icon="♙" onNavigate={() => setMobileOpen(false)}>Users &amp; logins</NavItem>
               <NavItem to="/community" icon="◎" onNavigate={() => setMobileOpen(false)}>Community</NavItem>
