@@ -50,7 +50,7 @@ export function Landing() {
             <small>Hindi or English · Your choice</small>
           </div>
           <div className="hero-float-chip chip-location"><span>⌖</span><div><b>Location ready</b><small>With your permission</small></div></div>
-          <div className="hero-float-chip chip-ai"><span>✦</span><div><b>AI-assisted</b><small>Category suggestions</small></div></div>
+          <div className="hero-float-chip chip-ai"><span>✦</span><div><b>Smart guidance</b><small>Helpful category suggestions</small></div></div>
         </div>
       </section>
 
@@ -58,7 +58,7 @@ export function Landing() {
         <div><span className="proof-icon orange">◉</span><p><b>Easy reporting</b><small>Simple guided form</small></p></div>
         <div><span className="proof-icon green">✓</span><p><b>Track updates</b><small>See status in one place</small></p></div>
         <div><span className="proof-icon blue">⌖</span><p><b>Pin location</b><small>Share only with consent</small></p></div>
-        <div><span className="proof-icon yellow">✦</span><p><b>AI assistance</b><small>Review suggestions</small></p></div>
+        <div><span className="proof-icon yellow">✦</span><p><b>Guided reporting</b><small>Helpful suggestions</small></p></div>
       </section>
 
       <section className="landing-shortcuts" aria-label="Quick actions">
@@ -72,6 +72,10 @@ export function Landing() {
           <Link to="/login" className="landing-shortcut shortcut-dashboard"><span>▦</span><div><b>My dashboard</b><small>Manage your reports from one place.</small></div><i>→</i></Link>
           <Link to="/privacy" className="landing-shortcut shortcut-privacy"><span>◇</span><div><b>Privacy &amp; safety</b><small>Understand how your information is handled.</small></div><i>→</i></Link>
         </div>
+      </section>
+      <section className="landing-social-highlight">
+        <div className="social-highlight-copy"><span className="section-kicker">A COMMUNITY THAT CONNECTS</span><h2>More than complaints.<br/><span>A place to connect.</span></h2><p>Share updates, follow citizens, send private messages and get notified when someone interacts with you.</p><div className="social-highlight-tags"><span>♡ Follow requests</span><span>✉ Private chat</span><span>♧ Live notifications</span><span>◎ Community feed</span></div><Link to="/register" className="social-highlight-cta">Join the community <b>→</b></Link></div>
+        <div className="social-highlight-preview"><div className="preview-top"><span className="live-dot"/> COMMUNITY ACTIVITY <b>LIVE</b></div><div className="preview-notice"><span className="preview-icon orange">♡</span><div><b>New follow request</b><small>A citizen wants to connect with you</small></div><i>NEW</i></div><div className="preview-notice"><span className="preview-icon blue">✉</span><div><b>New message</b><small>You have received a private message</small></div><i>NEW</i></div><div className="preview-notice"><span className="preview-icon green">♥</span><div><b>Post interaction</b><small>Someone liked or commented on your post</small></div><i>NEW</i></div><div className="preview-footer">Notifications refresh automatically while you are signed in.</div></div>
       </section>
       <div className="landing-bottom-note"><span className="live-dot" /> A simple, transparent way to raise and follow civic concerns.</div>
     </div>
