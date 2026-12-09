@@ -1,7 +1,7 @@
 import { api, tokenStore } from "./client";
 import type {
   AnalyticsSummary, Grievance, GrievanceCategory, GrievanceDetail, GrievanceList,
-  GrievancePriority, GrievanceStatus, NotificationItem, User,
+  GrievancePriority, GrievanceStatus, User,
 } from "../types";
 
 // ---------- Auth ----------
