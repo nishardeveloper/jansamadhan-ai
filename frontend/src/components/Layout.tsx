@@ -49,16 +49,18 @@ export function Layout() {
       try {
         const items = await api.listNotifications();
         if (!alive) return;
-        setNotifications(previous => {
-          const known = new Set(previous.map(item => item.id));
-          const fresh = items.find(item => !item.is_read && !known.has(item.id));
-          if (fresh) {
-            setToast(fresh);
-            window.setTimeout(() => setToast(current => current?.id === fresh.id ? null : current), 5000);
-            if ("Notification" in window && Notification.permission === "granted") { try { new Notification(fresh.title, { body: fresh.body }); } catch {} }
-          }
-          return items;
-        });
+        const seenKey = "jansamadhan-notice-seen-" + user.id;
+        let seen: string[] = [];
+        try { seen = JSON.parse(sessionStorage.getItem(seenKey) || "[]"); } catch {}
+        const fresh = items.find(item => !item.is_read && !seen.includes(item.id));
+        if (fresh) {
+          seen.push(fresh.id);
+          try { sessionStorage.setItem(seenKey, JSON.stringify(seen.slice(-250))); } catch {}
+          setToast(fresh);
+          window.setTimeout(() => setToast(current => current?.id === fresh.id ? null : current), 5000);
+          if ("Notification" in window && Notification.permission === "granted") { try { new Notification(fresh.title, { body: fresh.body }); } catch {} }
+        }
+        setNotifications(items);
       } catch {}
     };
     void load();
@@ -73,6 +75,9 @@ export function Layout() {
     if (!item.is_read) {
       try { await api.markNotificationRead(item.id); setNotifications(items => items.map(n => n.id === item.id ? {...n, is_read:true} : n)); } catch {}
     }
+    const seenKey = "jansamadhan-notice-seen-" + (user?.id || "guest");
+    try { const seen: string[] = JSON.parse(sessionStorage.getItem(seenKey) || "[]"); if (!seen.includes(item.id)) seen.push(item.id); sessionStorage.setItem(seenKey, JSON.stringify(seen.slice(-250))); } catch {}
+    setToast(current => current?.id === item.id ? null : current);
     if (/message/i.test(item.title)) navigate("/messages");
     else if (/follow/i.test(item.title)) navigate("/community");
     setNoticeOpen(false);
@@ -115,8 +120,12 @@ export function Layout() {
 
         <div className="sidebar-section-label">WORKSPACE</div>
         <nav className="sidebar-nav" aria-label="Main navigation">
-          {!user && <NavItem to="/" icon="⌂" onNavigate={() => setMobileOpen(false)}>Home</NavItem>
-          <NavItem to="/calendar" icon="▦" onNavigate={() => setMobileOpen(false)}>Sarkari calendar</NavItem>}
+          {!user && (
+            <>
+              <NavItem to="/" icon="⌂" onNavigate={() => setMobileOpen(false)}>Home</NavItem>
+              <NavItem to="/calendar" icon="▦" onNavigate={() => setMobileOpen(false)}>Sarkari calendar</NavItem>
+            </>
+          )}
           {user?.role === "citizen" && (
             <>
               <NavItem to="/dashboard" icon="▦" onNavigate={() => setMobileOpen(false)}>Overview</NavItem>
@@ -180,10 +189,10 @@ export function Layout() {
                     <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>{unread > 0 && <i>{unread > 99 ? "99+" : unread}</i>}
                   </button>
                   {noticeOpen && <div className="notification-popover">
-                    <div className="notification-popover-head"><strong>Notifications</strong><small>{unread} unread</small></div>
+                    <div className="notification-popover-head"><div><strong>Notifications</strong><small>Account activity and updates</small></div><small className="notification-unread-label">{unread} unread</small></div>
                     {notifications.length === 0 ? <p className="notification-empty">You are all caught up.</p> : notifications.slice(0,12).map(item =>
                       <button key={item.id} className={item.is_read ? "notification-item" : "notification-item unread"} onClick={() => void readNotification(item)}>
-                        <b>{item.title}</b><span>{item.body}</span><small>{new Date(item.created_at).toLocaleString()}</small>
+                        <b>{item.title}</b><span>{item.body}</span><small>{new Date(item.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</small>
                       </button>) }
                   </div>}
                 </div>
