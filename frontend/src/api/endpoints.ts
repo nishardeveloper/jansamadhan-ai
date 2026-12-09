@@ -178,3 +178,44 @@ export function uploadUrl(imagePath: string): string {
   const filename = imagePath.split("/").pop();
   return `${api.API_BASE_URL}/uploads/${filename}`;
 }
+
+// ---------- Community & direct messaging ----------
+export interface SocialUser { id: string; full_name: string; role: string; following?: boolean; followers_count?: number; }
+export interface CommunityComment { id: string; content: string; created_at: string; author: SocialUser; }
+export interface CommunityPost { id: string; content: string; created_at: string; author: SocialUser; like_count: number; comment_count: number; liked_by_me: boolean; }
+export interface DirectConversation { id: string; other_user: SocialUser; last_message: string | null; last_message_at: string; unread_count: number; }
+export interface DirectMessage { id: string; content: string; created_at: string; read_at: string | null; sender: SocialUser; }
+
+export async function communityFeed() {
+  return api.request<{items: CommunityPost[]; total: number; page: number}>("/api/community/feed");
+}
+export async function communityCreatePost(content: string) {
+  return api.request<CommunityPost>("/api/community/posts", { method: "POST", json: { content } });
+}
+export async function communityToggleLike(postId: string) {
+  return api.request<{liked: boolean; like_count: number}>(`/api/community/posts/${postId}/like`, { method: "POST" });
+}
+export async function communityComments(postId: string) {
+  return api.request<{items: CommunityComment[]}>(`/api/community/posts/${postId}/comments`);
+}
+export async function communityAddComment(postId: string, content: string) {
+  return api.request<CommunityComment>(`/api/community/posts/${postId}/comments`, { method: "POST", json: { content } });
+}
+export async function communitySearchUsers(q = "") {
+  return api.request<{items: SocialUser[]}>( "/api/community/users", { query: { q } });
+}
+export async function communityToggleFollow(userId: string) {
+  return api.request<{following: boolean; followers_count: number}>(`/api/community/users/${userId}/follow`, { method: "POST" });
+}
+export async function chatConversations() {
+  return api.request<{items: DirectConversation[]}>("/api/chat/conversations");
+}
+export async function chatStartConversation(userId: string) {
+  return api.request<{id: string; other_user: SocialUser}>(`/api/chat/conversations/${userId}`, { method: "POST" });
+}
+export async function chatMessages(conversationId: string) {
+  return api.request<{items: DirectMessage[]}>(`/api/chat/conversations/${conversationId}/messages`);
+}
+export async function chatSendMessage(conversationId: string, content: string) {
+  return api.request<DirectMessage>(`/api/chat/conversations/${conversationId}/messages`, { method: "POST", json: { content } });
+}
