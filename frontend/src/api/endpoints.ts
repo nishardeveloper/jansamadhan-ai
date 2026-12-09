@@ -120,6 +120,31 @@ export async function adminUpdatePriority(id: string, priority: GrievancePriorit
   return api.request<Grievance>(`/api/admin/grievances/${id}/priority`, { method: "PATCH", json: { priority } });
 }
 
+// ---------- Admin user audit ----------
+export interface AdminUserRecord {
+  id: string; full_name: string; email: string; role: string; is_active: boolean;
+  created_at: string; last_login: string | null; login_count: number;
+}
+export interface AdminLoginRecord {
+  id: string; user_id: string; full_name: string | null; email: string | null;
+  ip_address: string | null; user_agent: string | null; created_at: string;
+}
+export async function adminListUsers(search?: string) {
+  return api.request<{items: AdminUserRecord[]; total: number; page: number; page_size: number}>(
+    "/api/admin/users", { query: { search: search || "", page_size: 100 } },
+  );
+}
+export async function adminLoginHistory() {
+  return api.request<{items: AdminLoginRecord[]; total: number; page: number; page_size: number}>(
+    "/api/admin/login-history", { query: { page_size: 100 } },
+  );
+}
+export async function adminSetUserActive(id: string, active: boolean) {
+  return api.request<{id: string; is_active: boolean}>(`/api/admin/users/${id}/active`, {
+    method: "PATCH", query: { active },
+  });
+}
+
 // ---------- Analytics ----------
 export async function analyticsSummary() {
   return api.request<AnalyticsSummary>("/api/analytics/summary");
