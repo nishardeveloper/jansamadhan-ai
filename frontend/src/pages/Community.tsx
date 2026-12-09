@@ -73,7 +73,7 @@ export function Community() {
         <div className="social-composer"><div className="social-avatar">{user?.full_name?.slice(0,1).toUpperCase()}</div><div className="social-composer-body"><textarea maxLength={2000} value={draft} onChange={e => setDraft(e.target.value)} placeholder="Share a civic update or start a discussion…" /><div className="social-composer-actions"><span>{draft.length}/2000</span><button disabled={!draft.trim() || busy} onClick={publish}>{busy ? "Publishing…" : "Publish post"}</button></div></div></div>
         {posts.length === 0 && <div className="social-empty">No community posts yet. Be the first to share an update.</div>}
         {posts.map(post => <article className="social-post" key={post.id}>
-          <div className="social-post-author"><div className="social-avatar small">{post.author.full_name.slice(0,1).toUpperCase()}</div><div><strong>{post.author.full_name}</strong><small>{post.author.role === "admin" ? "JanSamadhan team" : "Citizen"} · {when(post.created_at)}</small></div><Link to={`/messages?user=${encodeURIComponent(post.author.id)}`} title="Message this citizen">Message</Link></div>
+          <div className="social-post-author"><div className="social-avatar small">{post.author.full_name.slice(0,1).toUpperCase()}</div><div><strong>{post.author.full_name}</strong><small>{post.author.role === "admin" ? "JanSamadhan team" : "Citizen"} · {when(post.created_at)}</small></div>{post.author.id !== user?.id && <Link to={`/messages?user=${encodeURIComponent(post.author.id)}`} title="Message this citizen">Message</Link>}</div>
           <p className="social-post-content">{post.content}</p>
           <div className="social-post-actions"><button className={post.liked_by_me ? "is-liked" : ""} onClick={() => void like(post)}>{post.liked_by_me ? "♥ Liked" : "♡ Like"} <span>{post.like_count}</span></button><button onClick={() => void toggleComments(post.id)}>▤ Comment <span>{post.comment_count}</span></button></div>
           {openComments === post.id && <div className="social-comments">
@@ -83,7 +83,7 @@ export function Community() {
         </article>)}
       </section>
       <aside className="social-people"><div className="social-people-title"><h3>Find citizens</h3><small>Follow people to connect</small></div><input value={search} onChange={e => { setSearch(e.target.value); void loadPeople(e.target.value); }} placeholder="Search by name…" />
-        {people.map(person => <div className="social-person" key={person.id}><div className="social-avatar small">{person.full_name.slice(0,1).toUpperCase()}</div><div className="social-person-info"><b>{person.full_name}</b><small>{person.followers_count || 0} followers</small></div><button onClick={() => void follow(person)}>{person.following ? "Following" : "Follow"}</button></div>)}
+        {people.map(person => <div className="social-person" key={person.id}><div className="social-avatar small">{person.full_name.slice(0,1).toUpperCase()}</div><div className="social-person-info"><b>{person.full_name}</b><small>{person.followers_count || 0} followers</small></div><button onClick={() => void follow(person)}>{person.following ? "Following" : "Follow"}</button><Link className="social-person-message" to={`/messages?user=${encodeURIComponent(person.id)}`}>Message</Link></div>)}
         {people.length === 0 && <p className="social-muted">No other accounts found yet.</p>}
       </aside>
     </div>
