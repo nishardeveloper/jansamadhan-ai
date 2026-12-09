@@ -367,3 +367,9 @@ option { background: var(--js-panel); color: var(--js-text); }
   .app-shell::before { animation: none; }
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+/* Keep the animated atmosphere visible behind the app surfaces. */
+.app-shell { background: transparent !important; }
+.app-main-column, .app-content, .content-frame { background: transparent !important; }
+.app-shell::before, .app-shell::after { z-index: 0; }
+.app-sidebar, .app-main-column { position: relative; z-index: 1; }
