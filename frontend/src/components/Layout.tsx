@@ -21,7 +21,7 @@ function NavItem({ to, children, icon, onNavigate }: { to: string; children: Rea
     <NavLink
       to={to}
       end={to === "/"}
-      onClick={onNavigate}      className={({ isActive }) => `sidebar-link ${isActive ? "sidebar-link-active" : ""}`}
+      onClick={onNavigate}\n      className={({ isActive }) => `sidebar-link ${isActive ? "sidebar-link-active" : ""}`}
     >
       <span className="sidebar-link-icon" aria-hidden="true">{icon}</span>
       <span>{children}</span>
