@@ -155,6 +155,17 @@ export async function listNotifications() {
   return api.request<NotificationItem[]>("/api/notifications");
 }
 
+export interface NotificationItem { id: string; title: string; body: string; is_read: boolean; created_at: string; }
+export async function unreadNotificationCount() {
+  const items = await listNotifications();
+  return items.filter(item => !item.is_read).length;
+}
+export async function communityFollowRequests() {
+  return api.request<{items: Array<{id: string; created_at: string; user: SocialUser}>}>("/api/community/follow-requests");
+}
+export async function communityDecideFollowRequest(id: string, decision: "accept" | "decline") {
+  return api.request<{status: string}>(`/api/community/follow-requests/${id}/${decision}`, { method: "POST" });
+}
 export async function markNotificationRead(id: string) {
   return api.request<NotificationItem>(`/api/notifications/${id}/read`, { method: "PATCH" });
 }
