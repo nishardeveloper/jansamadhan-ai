@@ -176,8 +176,8 @@ def list_login_history(
     return {
         "items": [{
             "id": entry.id, "user_id": entry.user_id,
-            "full_name": entry.user.full_name if getattr(entry, "user", None) else None,
-            "email": entry.user.email if getattr(entry, "user", None) else None,
+            "full_name": (db.query(User.full_name).filter(User.id == entry.user_id).scalar()),
+            "email": (db.query(User.email).filter(User.id == entry.user_id).scalar()),
             "ip_address": entry.ip_address, "user_agent": entry.user_agent,
             "created_at": entry.created_at,
         } for entry in entries],
