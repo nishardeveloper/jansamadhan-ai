@@ -1,11 +1,11 @@
-from typing import Optional
+from typing import Optional\nfrom datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.deps import require_admin
-from app.models import Grievance, GrievanceCategory, GrievancePriority, GrievanceStatus, StatusHistory, User, UserRole
+from app.models import Grievance, GrievanceCategory, GrievancePriority, GrievanceStatus, LoginHistory, StatusHistory, User, UserRole
 from app.notify import notify_user
 from app.schemas import (
     AssignUpdate, GrievanceListOut, GrievanceOut, PriorityUpdate, StatusUpdate, UserOut,
@@ -132,3 +132,74 @@ def update_priority(
     db.commit()
     db.refresh(g)
     return g
+
+
+
+@router.get("/users")
+def list_users(
+    search: Optional[str] = Query(default=None, max_length=200),
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=50, ge=1, le=100),
+    db: Session = Depends(get_db),
+    _admin: User = Depends(require_admin),
+):
+    query = db.query(User)
+    if search:
+        like = f"%{search}%"
+        query = query.filter((User.full_name.ilike(like)) | (User.email.ilike(like)))
+    total = query.count()
+    users = query.order_by(User.created_at.desc()).offset((page - 1) * page_size).limit(page_size).all()
+    results = []
+    for user in users:
+        last_login = db.query(LoginHistory.created_at).filter(LoginHistory.user_id == user.id).order_by(LoginHistory.created_at.desc()).first()
+        login_count = db.query(LoginHistory.id).filter(LoginHistory.user_id == user.id).count()
+        results.append({
+            "id": user.id, "full_name": user.full_name, "email": user.email,
+            "role": user.role.value, "is_active": user.is_active,
+            "created_at": user.created_at, "last_login": last_login[0] if last_login else None,
+            "login_count": login_count,
+        })
+    return {"items": results, "total": total, "page": page, "page_size": page_size}
+
+
+@router.get("/login-history")
+def list_login_history(
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=50, ge=1, le=100),
+    db: Session = Depends(get_db),
+    _admin: User = Depends(require_admin),
+):
+    query = db.query(LoginHistory).order_by(LoginHistory.created_at.desc())
+    total = query.count()
+    entries = query.offset((page - 1) * page_size).limit(page_size).all()
+    return {
+        "items": [{
+            "id": entry.id, "user_id": entry.user_id,
+            "full_name": entry.user.full_name if getattr(entry, "user", None) else None,
+            "email": entry.user.email if getattr(entry, "user", None) else None,
+            "ip_address": entry.ip_address, "user_agent": entry.user_agent,
+            "created_at": entry.created_at,
+        } for entry in entries],
+        "total": total, "page": page, "page_size": page_size,
+    }
+
+
+@router.patch("/users/{user_id}/active")
+def set_user_active(
+    user_id: str,
+    active: bool = Query(...),
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin),
+):
+    target = db.query(User).filter(User.id == user_id).first()
+    if not target:
+        raise HTTPException(status_code=404, detail="User not found")
+    if target.id == admin.id and not active:
+        raise HTTPException(status_code=400, detail="You cannot deactivate your own admin account")
+    if target.role == UserRole.ADMIN and not active:
+        active_admins = db.query(User).filter(User.role == UserRole.ADMIN, User.is_active.is_(True)).count()
+        if active_admins <= 1:
+            raise HTTPException(status_code=400, detail="At least one active admin must remain")
+    target.is_active = active
+    db.commit()
+    return {"id": target.id, "is_active": target.is_active}
