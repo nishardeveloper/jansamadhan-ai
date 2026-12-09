@@ -140,6 +140,11 @@ export function Layout() {
         <footer className="app-footer">
           <div className="footer-brand"><BrandMark /><span>JanSamadhan AI</span></div>
           <p>A civic grievance demonstration platform. Not affiliated with any government body.</p>
+          <div className="footer-creator">
+            <span className="creator-label">CREATED BY</span>
+            <strong>Md Nishar Alam</strong>
+            <a href="mailto:nisharala514@gmail.com">nisharala514@gmail.com <span>↗</span></a>
+          </div>
           <Link to="/privacy">Privacy &amp; Terms <span>↗</span></Link>
           <span className="footer-year">© {new Date().getFullYear()}</span>
         </footer>
