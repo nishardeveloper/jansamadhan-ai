@@ -5,8 +5,8 @@ export function Button({
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "danger" | "ghost" }) {
   const base = "inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2";
   const variants: Record<string, string> = {
-    primary: "bg-ink text-white hover:bg-ink/90 focus-visible:ring-ink",
-    secondary: "bg-marigold text-white hover:bg-marigold/90 focus-visible:ring-marigold",
+    primary: "bg-marigold text-[#101827] hover:bg-[#f5aa58] focus-visible:ring-marigold",
+    secondary: "bg-banyan text-[#071b15] hover:bg-[#58bd8a] focus-visible:ring-banyan",
     danger: "bg-brick text-white hover:bg-brick/90 focus-visible:ring-brick",
     ghost: "bg-transparent text-ink hover:bg-ink/5 focus-visible:ring-ink",
   };
