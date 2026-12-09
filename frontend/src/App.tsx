@@ -20,6 +20,7 @@ const SubmitGrievance = lazy(() => import("./pages/SubmitGrievance").then((m) =>
 const GrievanceDetail = lazy(() => import("./pages/GrievanceDetail").then((m) => ({ default: m.GrievanceDetail })));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard").then((m) => ({ default: m.AdminDashboard })));
 const AdminAnalytics = lazy(() => import("./pages/AdminAnalytics").then((m) => ({ default: m.AdminAnalytics })));
+const AdminUsers = lazy(() => import("./pages/AdminUsers").then((m) => ({ default: m.AdminUsers })));
 
 function LazyPage({ children }: { children: React.ReactNode }) {
   return <Suspense fallback={<Spinner />}>{children}</Suspense>;
@@ -42,6 +43,7 @@ export default function App() {
 
           <Route path="admin" element={<ProtectedRoute role="admin"><LazyPage><AdminDashboard /></LazyPage></ProtectedRoute>} />
           <Route path="admin/analytics" element={<ProtectedRoute role="admin"><LazyPage><AdminAnalytics /></LazyPage></ProtectedRoute>} />
+          <Route path="admin/users" element={<ProtectedRoute role="admin"><LazyPage><AdminUsers /></LazyPage></ProtectedRoute>} />
 
           <Route path="404" element={<NotFound />} />
           <Route path="*" element={<Navigate to="/404" replace />} />
