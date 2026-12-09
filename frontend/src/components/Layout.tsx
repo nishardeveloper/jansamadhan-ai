@@ -53,6 +53,8 @@ export function Layout() {
     "/admin": "Administration",
     "/admin/analytics": "Analytics",
     "/admin/users": "Users & login activity",
+    "/community": "Community",
+    "/messages": "Messages",
     "/privacy": "Privacy & terms",
   };
   const pageTitle = pageNames[location.pathname] || (location.pathname.startsWith("/grievances/") ? "Complaint details" : "JanSamadhan AI");
@@ -77,6 +79,8 @@ export function Layout() {
               <NavItem to="/dashboard" icon="▦" onNavigate={() => setMobileOpen(false)}>Overview</NavItem>
               <NavItem to="/submit" icon="＋" onNavigate={() => setMobileOpen(false)}>Report an issue</NavItem>
               <NavItem to="/dashboard" icon="▤" onNavigate={() => setMobileOpen(false)}>My complaints</NavItem>
+              <NavItem to="/community" icon="◎" onNavigate={() => setMobileOpen(false)}>Community</NavItem>
+              <NavItem to="/messages" icon="✉" onNavigate={() => setMobileOpen(false)}>Messages</NavItem>
             </>
           )}
           {user?.role === "admin" && (
@@ -84,6 +88,8 @@ export function Layout() {
               <NavItem to="/admin" icon="▦" onNavigate={() => setMobileOpen(false)}>Admin overview</NavItem>
               <NavItem to="/admin/analytics" icon="◫" onNavigate={() => setMobileOpen(false)}>Analytics</NavItem>
               <NavItem to="/admin/users" icon="♙" onNavigate={() => setMobileOpen(false)}>Users &amp; logins</NavItem>
+              <NavItem to="/community" icon="◎" onNavigate={() => setMobileOpen(false)}>Community</NavItem>
+              <NavItem to="/messages" icon="✉" onNavigate={() => setMobileOpen(false)}>Messages</NavItem>
             </>
           )}
           {!user && (
