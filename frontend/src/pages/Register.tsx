@@ -29,15 +29,26 @@ export function Register() {
     if (!validate()) return;
     setSubmitting(true);
     try {
-      await api.register({ full_name: fullName, email, phone: phone || undefined, password });
-      await login(email, password);
-      navigate("/dashboard");
+      await api.register({ full_name: fullName.trim(), email: email.trim(), phone: phone || undefined, password });
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
-        setErrors({ email: "An account with this email already exists." });
+        setErrors({ email: "An account with this email already exists. Please sign in instead." });
+      } else if (err instanceof ApiError) {
+        const detail = typeof err.detail === "string" ? err.detail : "The server rejected the registration request.";
+        setErrors({ form: "Registration failed (HTTP " + err.status + "): " + detail });
       } else {
-        setErrors({ form: "Something went wrong. Please try again." });
+        setErrors({ form: "Could not reach the server. Check the connection and try again." });
       }
+      setSubmitting(false);
+      return;
+    }
+
+    // Registration succeeded. Keep account creation distinct from automatic sign-in.
+    try {
+      await login(email.trim(), password);
+      navigate("/dashboard");
+    } catch {
+      setErrors({ form: "Your account was created, but automatic sign-in failed. Please use Sign in." });
     } finally {
       setSubmitting(false);
     }
