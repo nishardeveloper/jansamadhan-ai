@@ -10,6 +10,7 @@ export function Community() {
   const { user } = useAuth();
   const [posts, setPosts] = useState<CommunityPost[]>([]);
   const [people, setPeople] = useState<SocialUser[]>([]);
+  const [followRequests, setFollowRequests] = useState<Array<{id:string; user:SocialUser}>>([]);
   const [draft, setDraft] = useState("");
   const [search, setSearch] = useState("");
   const [comments, setComments] = useState<Record<string, CommunityComment[]>>({});
@@ -25,7 +26,8 @@ export function Community() {
   async function loadPeople(q = "") {
     try { const result = await api.communitySearchUsers(q); setPeople(result.items); } catch { setPeople([]); }
   }
-  useEffect(() => { void loadFeed(); void loadPeople(); }, []);
+  async function loadFollowRequests() { try { const result = await api.communityFollowRequests(); setFollowRequests(result.items); } catch { setFollowRequests([]); } }
+  useEffect(() => { void loadFeed(); void loadPeople(); void loadFollowRequests(); const timer = window.setInterval(() => { void loadFeed(); void loadFollowRequests(); }, 10000); return () => window.clearInterval(timer); }, []);
 
   async function publish() {
     if (!draft.trim() || busy) return;
@@ -61,15 +63,20 @@ export function Community() {
   async function follow(person: SocialUser) {
     try {
       const result = await api.communityToggleFollow(person.id);
-      setPeople(current => current.map(item => item.id === person.id ? {...item, following: result.following, followers_count: result.followers_count} : item));
+      setPeople(current => current.map(item => item.id === person.id ? {...item, following: result.following, request_sent: result.request_sent, followers_count: result.followers_count} : item));
     } catch { setError("Follow status update nahi hua."); }
+  }
+
+  async function decideRequest(id: string, decision: "accept" | "decline") {
+    try { await api.communityDecideFollowRequest(id, decision); setFollowRequests(current => current.filter(item => item.id !== id)); if (decision === "accept") void loadPeople(search); }
+    catch { setError("Follow request update nahi hui."); }
   }
 
   return <div className="social-page">
     <div className="social-heading"><div><span className="section-kicker">CITIZEN COMMUNITY</span><h2>Community feed</h2><p>Share local updates, discuss civic issues and connect with other citizens.</p></div><button className="social-refresh" onClick={() => { void loadFeed(); void loadPeople(search); }}>↻ Refresh</button></div>
     {error && <div className="social-error" role="alert">{error}</div>}
     <div className="social-layout">
-      <section className="social-main">
+      <section className="social-main">\n        {followRequests.length > 0 && <div className="social-people follow-requests-panel"><div className="social-people-title"><h3>Follow requests <b className="request-count">{followRequests.length}</b></h3><small>Approve people who want to follow you</small></div>{followRequests.map(request => <div className="social-person" key={request.id}><div className="social-avatar small">{request.user.full_name.slice(0,1).toUpperCase()}</div><div className="social-person-info"><b>{request.user.full_name}</b><small>Wants to follow you</small></div><button onClick={() => void decideRequest(request.id,"accept")}>Accept</button><button className="request-decline" onClick={() => void decideRequest(request.id,"decline")}>Decline</button></div>)}</div>}
         <div className="social-composer"><div className="social-avatar">{user?.full_name?.slice(0,1).toUpperCase()}</div><div className="social-composer-body"><textarea maxLength={2000} value={draft} onChange={e => setDraft(e.target.value)} placeholder="Share a civic update or start a discussion…" /><div className="social-composer-actions"><span>{draft.length}/2000</span><button disabled={!draft.trim() || busy} onClick={publish}>{busy ? "Publishing…" : "Publish post"}</button></div></div></div>
         {posts.length === 0 && <div className="social-empty">No community posts yet. Be the first to share an update.</div>}
         {posts.map(post => <article className="social-post" key={post.id}>
@@ -83,7 +90,7 @@ export function Community() {
         </article>)}
       </section>
       <aside className="social-people"><div className="social-people-title"><h3>Find citizens</h3><small>Follow people to connect</small></div><input value={search} onChange={e => { setSearch(e.target.value); void loadPeople(e.target.value); }} placeholder="Search by name…" />
-        {people.map(person => <div className="social-person" key={person.id}><div className="social-avatar small">{person.full_name.slice(0,1).toUpperCase()}</div><div className="social-person-info"><b>{person.full_name}</b><small>{person.followers_count || 0} followers</small></div><button onClick={() => void follow(person)}>{person.following ? "Following" : "Follow"}</button><Link className="social-person-message" to={`/messages?user=${encodeURIComponent(person.id)}`}>Message</Link></div>)}
+        {people.map(person => <div className="social-person" key={person.id}><div className="social-avatar small">{person.full_name.slice(0,1).toUpperCase()}</div><div className="social-person-info"><b>{person.full_name}</b><small>{person.followers_count || 0} followers</small></div><button disabled={!!person.request_sent} onClick={() => void follow(person)}>{person.following ? "Following" : person.request_sent ? "Requested" : "Follow"}</button><Link className="social-person-message" to={`/messages?user=${encodeURIComponent(person.id)}`}>Message</Link></div>)}
         {people.length === 0 && <p className="social-muted">No other accounts found yet.</p>}
       </aside>
     </div>
