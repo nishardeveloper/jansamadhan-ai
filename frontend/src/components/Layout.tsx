@@ -51,6 +51,7 @@ export function Layout() {
     "/submit": "Report an issue",
     "/admin": "Administration",
     "/admin/analytics": "Analytics",
+    "/admin/users": "Users & login activity",
     "/privacy": "Privacy & terms",
   };
   const pageTitle = pageNames[location.pathname] || (location.pathname.startsWith("/grievances/") ? "Complaint details" : "JanSamadhan AI");
@@ -81,6 +82,7 @@ export function Layout() {
             <>
               <NavItem to="/admin" icon="▦" onNavigate={() => setMobileOpen(false)}>Admin overview</NavItem>
               <NavItem to="/admin/analytics" icon="◫" onNavigate={() => setMobileOpen(false)}>Analytics</NavItem>
+              <NavItem to="/admin/users" icon="♙" onNavigate={() => setMobileOpen(false)}>Users &amp; logins</NavItem>
             </>
           )}
           {!user && (
