@@ -25,7 +25,7 @@ function CityArtwork() {
         <span>CONNECTED COMMUNITIES</span>
       </div>
       <div className="city-skyline">
-        {Array.from({ length: 23 }, (_, i) => <i key={i} style={{ "--i": i } as React.CSSProperties} />)}
+        {Array.from({ length: 23 }, (_, i) => <i key={i} style={{ width: `${[3,4,5,3,6][i % 5]}%`, height: `${[36,58,45,72,52,84,41][i % 7]}%` }} />)}
       </div>
       <div className="india-gate"><span /><i /><b /></div>
       <div className="city-road"><span /><span /><span /></div>
