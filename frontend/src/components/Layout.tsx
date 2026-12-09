@@ -16,7 +16,7 @@ function BrandMark() {
   );
 }
 
-function NavItem({ to, children, icon }: { to: string; children: React.ReactNode; icon: string }) {
+function NavItem({ to, children, icon, onNavigate }: { to: string; children: React.ReactNode; icon: string; onNavigate?: () => void }) {
   return (
     <NavLink
       to={to}
@@ -58,7 +58,7 @@ export function Layout() {
   return (
     <div className="app-shell">
       {mobileOpen && <button className="mobile-scrim" aria-label="Close navigation" onClick={() => setMobileOpen(false)} />}
-      <aside className={`app-sidebar ${mobileOpen ? "app-sidebar-open" : ""}`}>
+      <aside id="primary-sidebar" className={`app-sidebar ${mobileOpen ? "app-sidebar-open" : ""}`}>
         <Link to="/" className="brand-lockup" onClick={() => setMobileOpen(false)}>
           <BrandMark />
           <span className="brand-copy">
@@ -69,24 +69,24 @@ export function Layout() {
 
         <div className="sidebar-section-label">WORKSPACE</div>
         <nav className="sidebar-nav" aria-label="Main navigation">
-          {!user && <NavItem to="/" icon="⌂">Home</NavItem>}
+          {!user && <NavItem to="/" icon="⌂" onNavigate={() => setMobileOpen(false)}>Home</NavItem>}
           {user?.role === "citizen" && (
             <>
-              <NavItem to="/dashboard" icon="▦">Overview</NavItem>
-              <NavItem to="/submit" icon="＋">Report an issue</NavItem>
-              <NavItem to="/dashboard" icon="▤">My complaints</NavItem>
+              <NavItem to="/dashboard" icon="▦" onNavigate={() => setMobileOpen(false)}>Overview</NavItem>
+              <NavItem to="/submit" icon="＋" onNavigate={() => setMobileOpen(false)}>Report an issue</NavItem>
+              <NavItem to="/dashboard" icon="▤" onNavigate={() => setMobileOpen(false)}>My complaints</NavItem>
             </>
           )}
           {user?.role === "admin" && (
             <>
-              <NavItem to="/admin" icon="▦">Admin overview</NavItem>
-              <NavItem to="/admin/analytics" icon="◫">Analytics</NavItem>
+              <NavItem to="/admin" icon="▦" onNavigate={() => setMobileOpen(false)}>Admin overview</NavItem>
+              <NavItem to="/admin/analytics" icon="◫" onNavigate={() => setMobileOpen(false)}>Analytics</NavItem>
             </>
           )}
           {!user && (
             <>
-              <NavItem to="/login" icon="↗">Sign in</NavItem>
-              <NavItem to="/register" icon="＋">Create account</NavItem>
+              <NavItem to="/login" icon="↗" onNavigate={() => setMobileOpen(false)}>Sign in</NavItem>
+              <NavItem to="/register" icon="＋" onNavigate={() => setMobileOpen(false)}>Create account</NavItem>
             </>
           )}
         </nav>
@@ -109,7 +109,7 @@ export function Layout() {
       <div className="app-main-column">
         <header className="app-header">
           <div className="header-left">
-            <button className="mobile-menu-button" aria-label="Open navigation" onClick={() => setMobileOpen(true)}>
+            <button className="mobile-menu-button" aria-label="Open navigation" aria-expanded={mobileOpen} aria-controls="primary-sidebar" onClick={() => setMobileOpen(true)}>
               <span /><span /><span />
             </button>
             <div className="header-heading">
