@@ -10,7 +10,7 @@ from app.database import get_db
 from app.deps import get_current_user
 from app.models import (
     CommunityPost, Conversation, DirectMessage, Notification, PostComment,
-    PostLike, User, UserFollow,
+    PostLike, User, UserFollow, FollowRequest,
 )
 
 router = APIRouter(prefix="/api", tags=["community-and-messaging"])
@@ -151,32 +151,50 @@ def search_users(
         results.append({
             **_user_card(user),
             "following": db.query(UserFollow.id).filter(UserFollow.follower_id == current_user.id, UserFollow.following_id == user.id).first() is not None,
+            "request_sent": db.query(FollowRequest.id).filter(FollowRequest.requester_id == current_user.id, FollowRequest.target_id == user.id, FollowRequest.status == "pending").first() is not None,
             "followers_count": db.query(UserFollow.id).filter(UserFollow.following_id == user.id).count(),
         })
     return {"items": results}
 
 
 @router.post("/community/users/{user_id}/follow")
-def toggle_follow(
-    user_id: str, current_user: User = Depends(get_current_user), db: Session = Depends(get_db),
-):
-    if user_id == current_user.id:
-        raise HTTPException(status_code=400, detail="You cannot follow your own account")
+def request_follow(user_id: str, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    if user_id == current_user.id: raise HTTPException(status_code=400, detail="You cannot follow your own account")
     target = db.query(User).filter(User.id == user_id, User.is_active.is_(True)).first()
-    if not target:
-        raise HTTPException(status_code=404, detail="User not found")
+    if not target: raise HTTPException(status_code=404, detail="User not found")
     existing = db.query(UserFollow).filter(UserFollow.follower_id == current_user.id, UserFollow.following_id == user_id).first()
     if existing:
-        db.delete(existing)
-        following = False
-    else:
-        db.add(UserFollow(follower_id=current_user.id, following_id=user_id))
-        db.add(Notification(user_id=user_id, title="New follower", body=f"{current_user.full_name} started following you."))
-        following = True
+        db.delete(existing); db.commit()
+        return {"following": False, "request_sent": False, "followers_count": db.query(UserFollow.id).filter(UserFollow.following_id == user_id).count()}
+    row = db.query(FollowRequest).filter(FollowRequest.requester_id == current_user.id, FollowRequest.target_id == user_id).first()
+    if row and row.status == "pending": return {"following": False, "request_sent": True, "followers_count": db.query(UserFollow.id).filter(UserFollow.following_id == user_id).count()}
+    if row: row.status = "pending"; row.created_at = datetime.utcnow()
+    else: db.add(FollowRequest(requester_id=current_user.id, target_id=user_id))
+    db.add(Notification(user_id=user_id, title="Follow request", body=f"{current_user.full_name} requested to follow you."))
     db.commit()
-    count = db.query(UserFollow).filter(UserFollow.following_id == user_id).count()
-    return {"following": following, "followers_count": count}
+    return {"following": False, "request_sent": True, "followers_count": db.query(UserFollow.id).filter(UserFollow.following_id == user_id).count()}
 
+@router.get("/community/follow-requests")
+def list_follow_requests(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    rows = db.query(FollowRequest).filter(FollowRequest.target_id == current_user.id, FollowRequest.status == "pending").order_by(FollowRequest.created_at.desc()).limit(100).all()
+    items = []
+    for row in rows:
+        person = db.query(User).filter(User.id == row.requester_id).first()
+        if person: items.append({"id": row.id, "created_at": row.created_at, "user": _user_card(person)})
+    return {"items": items}
+
+@router.post("/community/follow-requests/{request_id}/{decision}")
+def decide_follow_request(request_id: str, decision: str, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    if decision not in {"accept", "decline"}: raise HTTPException(status_code=400, detail="Decision must be accept or decline")
+    row = db.query(FollowRequest).filter(FollowRequest.id == request_id, FollowRequest.target_id == current_user.id, FollowRequest.status == "pending").first()
+    if not row: raise HTTPException(status_code=404, detail="Follow request not found")
+    requester_id = row.requester_id
+    if decision == "accept":
+        db.add(UserFollow(follower_id=requester_id, following_id=current_user.id)); row.status = "accepted"
+        db.add(Notification(user_id=requester_id, title="Follow request accepted", body=f"{current_user.full_name} accepted your follow request."))
+    else: row.status = "declined"
+    db.commit()
+    return {"status": row.status}
 
 @router.get("/chat/conversations")
 def list_conversations(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
