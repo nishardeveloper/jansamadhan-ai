@@ -217,3 +217,101 @@ hr { border-color: #2a3b52; }
 button:disabled { opacity: .72 !important; }
 button:disabled.bg-marigold { background-color: #b8752f !important; color: #101827 !important; }
 button:not(:disabled) { cursor: pointer; }
+
+
+/* ===== JanSamadhan AI / unified dark design system ===== */
+:root {
+  color-scheme: dark;
+  --js-bg: #080f1c;
+  --js-panel: #101d30;
+  --js-panel-raised: #162740;
+  --js-panel-hover: #1d3452;
+  --js-border: #2b405c;
+  --js-text: #edf3fb;
+  --js-muted: #a6b5c9;
+  --js-orange: #f2a34a;
+  --js-green: #55bd88;
+  --js-blue: #62aee0;
+  --js-yellow: #f4ce62;
+}
+html, body, #root { background: var(--js-bg) !important; color: var(--js-text) !important; }
+body, .app-shell, .app-main-column, .app-content, .content-frame { background: var(--js-bg) !important; color: var(--js-text); }
+.app-sidebar { background: #0b1728 !important; border-right: 1px solid var(--js-border); }
+.app-header, .app-footer { background: #101c2e !important; border-color: var(--js-border) !important; }
+.header-heading h1, .footer-brand, .brand-copy strong { color: var(--js-text) !important; }
+.header-eyebrow, .sidebar-section-label, .sidebar-footnote, .header-trust, .app-footer p, .footer-year { color: var(--js-muted) !important; }
+.sidebar-link { color: #c5d1df !important; }
+.sidebar-link:hover, .sidebar-link-active { background: #203a59 !important; color: #fff !important; }
+.sidebar-link-active { box-shadow: inset 3px 0 0 var(--js-orange) !important; }
+.sidebar-link-active .sidebar-link-icon { color: var(--js-orange) !important; }
+.sidebar-help-card { background: linear-gradient(145deg, #152d43, #142c2b) !important; border-color: var(--js-border) !important; }
+.sidebar-help-card strong, .header-heading h1 { color: var(--js-text) !important; }
+.sidebar-help-card p { color: var(--js-muted) !important; }
+.sidebar-help-card a { color: var(--js-orange) !important; }
+.mobile-menu-button { background: var(--js-panel-raised) !important; border-color: var(--js-border) !important; }
+.mobile-menu-button span { background: var(--js-text) !important; }
+
+/* Surfaces: remove legacy white/light Tailwind and component backgrounds. */
+.bg-white, .bg-white\/50, .bg-surface, .bg-paper, .bg-slate-50, .bg-gray-50,
+[class*="bg-white/"], [class*="bg-slate-50"], [class*="bg-gray-50"],
+[class*="bg-red-50"], [class*="bg-green-50"], [class*="bg-blue-50"],
+[class*="bg-yellow-50"], [class*="bg-amber-50"], [class*="bg-emerald-50"] {
+  background: var(--js-panel) !important;
+}
+.bg-ink { background: var(--js-panel-raised) !important; color: var(--js-text) !important; }
+[class*="rounded-xl"][class*="border"], [class*="rounded-2xl"][class*="border"],
+[class*="rounded-lg"][class*="border"], table, thead, tbody, tr, td, th, hr {
+  border-color: var(--js-border) !important;
+}
+.text-ink, .text-slate-900, .text-gray-900 { color: var(--js-text) !important; }
+.text-slatewick, .text-slate-500, .text-slate-600, .text-gray-500, .text-gray-600 { color: var(--js-muted) !important; }
+.text-white\/80 { color: #d5dfeb !important; }
+a { color: inherit; }
+a:hover { color: var(--js-orange); }
+
+/* Consistent, readable action colours. */
+button, [role="button"] { transition: background-color .18s ease, border-color .18s ease, transform .18s ease; }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: 2px solid var(--js-blue) !important; outline-offset: 3px;
+}
+button:disabled { opacity: .7 !important; cursor: not-allowed !important; }
+.bg-marigold { background: var(--js-orange) !important; color: #172131 !important; }
+.bg-banyan { background: var(--js-green) !important; color: #092018 !important; }
+.bg-brick { background: #e87979 !important; color: #260d12 !important; }
+button.bg-transparent { color: var(--js-text) !important; }
+button.bg-transparent:hover { background: var(--js-panel-hover) !important; }
+input, textarea, select {
+  color-scheme: dark !important; background: #0d192a !important; color: var(--js-text) !important;
+  border-color: var(--js-border) !important;
+}
+input::placeholder, textarea::placeholder { color: #8497af !important; opacity: 1; }
+option { background: var(--js-panel); color: var(--js-text); }
+::selection { background: #315d83; color: #fff; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: #0a1423; }
+::-webkit-scrollbar-thumb { background: #344b68; border: 2px solid #0a1423; border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: #496789; }
+
+/* Landing page hero and feature cards. */
+.content-frame > div > section > div.rounded-2xl,
+.content-frame > div > section > div.rounded-xl { background: var(--js-panel) !important; border-color: var(--js-border) !important; }
+.content-frame h1, .content-frame h2, .content-frame h3 { color: var(--js-text); }
+.content-frame .border-b { border-color: var(--js-border) !important; }
+.content-frame .border-l { border-color: var(--js-border) !important; }
+.content-frame .bg-ink { background: linear-gradient(135deg, #142943, #15352f) !important; }
+.content-frame .bg-ink h2 { color: var(--js-text) !important; }
+.content-frame .bg-ink p { color: #c4d1df !important; }
+
+/* Status pills retain semantic colour without pale backgrounds. */
+[class*="bg-emerald-100"], [class*="bg-green-100"] { background: #153b30 !important; color: #8ce0b3 !important; }
+[class*="bg-blue-100"] { background: #173650 !important; color: #9bd2f5 !important; }
+[class*="bg-amber-100"], [class*="bg-yellow-100"] { background: #44351b !important; color: #f6d47c !important; }
+[class*="bg-red-100"] { background: #48252b !important; color: #ffb0b0 !important; }
+
+/* Small screens: prevent horizontal overflow and keep forms usable. */
+@media (max-width: 700px) {
+  .app-content { min-width: 0; }
+  .content-frame { min-width: 0; }
+  .content-frame > div { max-width: 100%; }
+  .app-footer { row-gap: 12px; }
+}
