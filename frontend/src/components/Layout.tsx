@@ -21,7 +21,7 @@ function NavItem({ to, children, icon, onNavigate }: { to: string; children: Rea
     <NavLink
       to={to}
       end={to === "/"}
-      className={({ isActive }) => `sidebar-link ${isActive ? "sidebar-link-active" : ""}`}
+      onClick={onNavigate}\n      className={({ isActive }) => `sidebar-link ${isActive ? "sidebar-link-active" : ""}`}
     >
       <span className="sidebar-link-icon" aria-hidden="true">{icon}</span>
       <span>{children}</span>
@@ -109,7 +109,7 @@ export function Layout() {
       <div className="app-main-column">
         <header className="app-header">
           <div className="header-left">
-            <button className="mobile-menu-button" aria-label="Open navigation" aria-expanded={mobileOpen} aria-controls="primary-sidebar" onClick={() => setMobileOpen(true)}>
+            <button className="mobile-menu-button" aria-label={mobileOpen ? "Close navigation" : "Open navigation"} aria-expanded={mobileOpen} aria-controls="primary-sidebar" onClick={() => setMobileOpen((open) => !open)}>
               <span /><span /><span />
             </button>
             <div className="header-heading">
