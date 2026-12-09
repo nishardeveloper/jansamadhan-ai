@@ -36,18 +36,18 @@ function CityArtwork() {
 
 export function Landing() {
   return (
-    <div className="landing-page">
+    <div className="landing-page landing-page-compact">
       <section className="landing-hero">
         <div className="hero-copy">
           <div className="hero-kicker"><span className="live-dot" /> INDIA'S SMART CIVIC PLATFORM <b>🇮🇳</b></div>
           <h1>JanSamadhan <em>AI</em></h1>
           <h2>Your Voice. <span>Our Priority.</span></h2>
-          <p className="hero-description">Report civic issues, share the location and follow every update — all in one simple place. Let's work together for cleaner, safer and smarter communities.</p>
+          <p className="hero-description">Report a local civic issue, share its location and keep track of updates — all in one simple place.</p>
           <div className="hero-actions">
             <Link to="/register"><Button variant="primary">Report an issue <span aria-hidden="true">→</span></Button></Link>
-            <Link to="/login" className="hero-secondary">I already have an account <span>↗</span></Link>
+            <Link to="/login" className="hero-secondary">Track my complaint <span>↗</span></Link>
           </div>
-          <div className="hero-trust-row"><span>● Voice-friendly</span><span>● Location-aware</span><span>● Transparent tracking</span></div>
+          <div className="hero-trust-row"><span>● Voice-friendly</span><span>● Location-aware</span><span>● Clear updates</span></div>
           <p className="hero-disclaimer">Independent demonstration platform — not an official government service.</p>
         </div>
         <div className="hero-visual">
@@ -65,55 +65,25 @@ export function Landing() {
       </section>
 
       <section className="landing-proof-strip" aria-label="Platform capabilities">
-        <div><span className="proof-icon orange">◉</span><p><b>Easy reporting</b><small>Less typing, fewer steps</small></p></div>
-        <div><span className="proof-icon green">✓</span><p><b>Clear status</b><small>Updates in one place</small></p></div>
-        <div><span className="proof-icon blue">⌖</span><p><b>Useful location</b><small>Pinpoint the issue area</small></p></div>
-        <div><span className="proof-icon yellow">✦</span><p><b>AI assistance</b><small>Helpful, reviewable suggestions</small></p></div>
+        <div><span className="proof-icon orange">◉</span><p><b>Easy reporting</b><small>Simple guided form</small></p></div>
+        <div><span className="proof-icon green">✓</span><p><b>Track updates</b><small>See status in one place</small></p></div>
+        <div><span className="proof-icon blue">⌖</span><p><b>Pin location</b><small>Share only with consent</small></p></div>
+        <div><span className="proof-icon yellow">✦</span><p><b>AI assistance</b><small>Review suggestions</small></p></div>
       </section>
 
-      <section className="landing-features">
+      <section className="landing-shortcuts" aria-label="Quick actions">
         <div className="section-heading">
-          <div><span className="section-kicker">BUILT AROUND CITIZENS</span><h2>Small actions. <span>Real community impact.</span></h2></div>
-          <p>Tools that make reporting simpler and civic information easier to follow.</p>
+          <div><span className="section-kicker">GET THINGS DONE</span><h2>What would you like to <span>do today?</span></h2></div>
+          <p>Choose a starting point. More tools are available in the side menu.</p>
         </div>
-        <div className="feature-grid">
-          {FEATURES.map((feature, index) => (
-            <article className={`feature-card feature-${feature.tone}`} key={feature.title}>
-              <div className="feature-card-top"><span className="feature-icon">{feature.icon}</span><span className="feature-index">0{index + 1}</span></div>
-              <span className="feature-tag">{feature.tag}</span>
-              <h3>{feature.title}</h3>
-              <p>{feature.body}</p>
-              <span className="feature-line" />
-            </article>
-          ))}
+        <div className="landing-shortcut-grid">
+          <Link to="/register" className="landing-shortcut shortcut-report"><span>＋</span><div><b>Report an issue</b><small>Submit a civic concern with details and location.</small></div><i>→</i></Link>
+          <Link to="/login" className="landing-shortcut shortcut-track"><span>◷</span><div><b>Track a complaint</b><small>Sign in to view status and recorded updates.</small></div><i>→</i></Link>
+          <Link to="/login" className="landing-shortcut shortcut-dashboard"><span>▦</span><div><b>My dashboard</b><small>Manage your reports from one place.</small></div><i>→</i></Link>
+          <Link to="/privacy" className="landing-shortcut shortcut-privacy"><span>◇</span><div><b>Privacy &amp; safety</b><small>Understand how your information is handled.</small></div><i>→</i></Link>
         </div>
       </section>
-
-      <section className="landing-how">
-        <div className="how-heading"><span className="section-kicker">THREE SIMPLE STEPS</span><h2>From concern to <span>clear updates.</span></h2></div>
-        <div className="how-steps">
-          <div><b>01</b><span>＋</span><h3>Report</h3><p>Tell us what happened, add a photo or voice note and choose the location.</p></div>
-          <div><b>02</b><span>✦</span><h3>Review</h3><p>Check the details and AI-assisted category before submitting your report.</p></div>
-          <div><b>03</b><span>↗</span><h3>Track</h3><p>Return to your dashboard to follow the status and available updates.</p></div>
-        </div>
-      </section>
-
-      <section className="landing-demo-ticket">
-        <div className="demo-ticket-copy"><span className="section-kicker">A TRANSPARENT EXPERIENCE</span><h2>Every report deserves <span>a clear next step.</span></h2><p>See how a complaint timeline can keep its progress understandable — from submission to the latest recorded status.</p><Link to="/login">Explore your dashboard <span>→</span></Link></div>
-        <div className="demo-ticket">
-          <div className="demo-ticket-head"><span>ILLUSTRATIVE COMPLAINT</span><StatusBadge status="in_progress" /></div>
-          <h3>Streetlight not working near Ward 7</h3>
-          <p>Sample timeline preview · Not a real public complaint</p>
-          <ol><li className="done"><i /> <div><b>Report received</b><small>Details submitted by citizen</small></div><span>01</span></li><li className="done"><i /><div><b>Category reviewed</b><small>Electrical / streetlight</small></div><span>02</span></li><li className="active"><i /><div><b>In progress</b><small>Latest sample status</small></div><span>03</span></li></ol>
-        </div>
-      </section>
-
-      <section className="landing-cta">
-        <span className="section-kicker">YOUR COMMUNITY. YOUR VOICE.</span>
-        <h2>Let's build smarter cities <span>together.</span></h2>
-        <p>Start with one issue. Make your neighbourhood easier to care for.</p>
-        <Link to="/register"><Button variant="primary">Get started — it's simple <span>→</span></Button></Link>
-      </section>
+      <div className="landing-bottom-note"><span className="live-dot" /> A simple, transparent way to raise and follow civic concerns.</div>
     </div>
   );
 }
