@@ -30,7 +30,7 @@ export function Landing() {
       <section className="landing-hero">
         <div className="hero-copy">
           <div className="hero-kicker"><span className="live-dot" /> INDIA'S SMART CIVIC PLATFORM <b>🇮🇳</b></div>
-          <h1>JanSamadhan <em>AI</em></h1>
+          <h1>JanSamadhan</h1>
           <h2>Your Voice. <span>Our Priority.</span></h2>
           <p className="hero-description">Report a local civic issue, share its location and keep track of updates — all in one simple place.</p>
           <div className="hero-actions">
