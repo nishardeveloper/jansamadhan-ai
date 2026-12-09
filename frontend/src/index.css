@@ -465,3 +465,7 @@ option { background: var(--js-panel); color: var(--js-text); }
   .feature-grid { grid-template-columns:1fr; }.feature-card { min-height:0; }.feature-card p { max-width:none; }.hero-trust-row { gap:8px; }.hero-trust-row span { font-size:9px; }
 }
 @media (prefers-reduced-motion:reduce) { .city-art *, .quick-report-card, .india-network, .city-art-glow { animation:none !important;transition:none !important; } }
+
+/* Final animation alignment for floating report card. */
+.quick-report-card { animation: float-card 5s ease-in-out infinite; }
+@keyframes float-card { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
