@@ -77,6 +77,22 @@ export function Landing() {
         <div className="social-highlight-copy"><span className="section-kicker">A COMMUNITY THAT CONNECTS</span><h2>More than complaints.<br/><span>A place to connect.</span></h2><p>Share updates, follow citizens, send private messages and get notified when someone interacts with you.</p><div className="social-highlight-tags"><span>♡ Follow requests</span><span>✉ Private chat</span><span>♧ Live notifications</span><span>◎ Community feed</span></div><Link to="/register" className="social-highlight-cta">Join the community <b>→</b></Link></div>
         <div className="social-highlight-preview"><div className="preview-top"><span className="live-dot"/> COMMUNITY ACTIVITY <b>LIVE</b></div><div className="preview-notice"><span className="preview-icon orange">♡</span><div><b>New follow request</b><small>A citizen wants to connect with you</small></div><i>NEW</i></div><div className="preview-notice"><span className="preview-icon blue">✉</span><div><b>New message</b><small>You have received a private message</small></div><i>NEW</i></div><div className="preview-notice"><span className="preview-icon green">♥</span><div><b>Post interaction</b><small>Someone liked or commented on your post</small></div><i>NEW</i></div><div className="preview-footer">Notifications refresh automatically while you are signed in.</div></div>
       </section>
+
+      <section className="landing-gov-calendar">
+        <div className="gov-home-copy">
+          <span className="section-kicker">🇮🇳 PLAN YOUR YEAR</span>
+          <h2>India's <span>Government Calendar</span></h2>
+          <p>Keep important public holidays and national days in one place. Browse the month-wise calendar and plan ahead.</p>
+          <div className="gov-home-points"><span>✦ National holidays</span><span>✦ Gazetted holidays</span><span>✦ Month-wise dates</span></div>
+          <Link to="/calendar" className="gov-home-button">Explore 2027 calendar <b>→</b></Link>
+          <small>Independent reference calendar. Confirm dates with your state or department's official circular.</small>
+        </div>
+        <div className="gov-home-preview">
+          <div className="gov-home-preview-head"><div><small>HOLIDAY PLANNER</small><b>2027 · INDIA</b></div><span>🇮🇳</span></div>
+          <div className="gov-home-months"><div><b>JAN</b><strong>26</strong><small>Republic Day</small></div><div><b>AUG</b><strong>15</strong><small>Independence Day</small></div><div><b>OCT</b><strong>02</strong><small>Gandhi Jayanti</small></div></div>
+          <div className="gov-home-preview-foot"><span className="live-dot"/> 12 months · Month-wise holiday list</div>
+        </div>
+      </section>
       <div className="landing-bottom-note"><span className="live-dot" /> A simple, transparent way to raise and follow civic concerns.</div>
     </div>
   );
