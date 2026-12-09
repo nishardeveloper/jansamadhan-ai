@@ -89,6 +89,7 @@ class LoginHistory(Base):
     ip_address = Column(String(64), nullable=True)
     user_agent = Column(String(300), nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    user = relationship("User")
 
 
 class CommunityPost(Base):
