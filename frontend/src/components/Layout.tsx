@@ -57,7 +57,7 @@ export function Layout() {
     "/messages": "Messages",
     "/privacy": "Privacy & terms",
   };
-  const pageTitle = pageNames[location.pathname] || (location.pathname.startsWith("/grievances/") ? "Complaint details" : "JanSamadhan AI");
+  const pageTitle = pageNames[location.pathname] || (location.pathname.startsWith("/grievances/") ? "Complaint details" : "JanSamadhan");
 
   return (
     <div className="app-shell">
@@ -147,7 +147,7 @@ export function Layout() {
         </main>
 
         <footer className="app-footer">
-          <div className="footer-brand"><BrandMark /><span>JanSamadhan AI</span></div>
+          <div className="footer-brand"><BrandMark /><span>JanSamadhan</span></div>
           <p>A civic grievance demonstration platform. Not affiliated with any government body.</p>
           <div className="footer-creator">
             <span className="creator-label">CREATED BY</span>
