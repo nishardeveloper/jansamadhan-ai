@@ -191,7 +191,7 @@ export function uploadUrl(imagePath: string): string {
 }
 
 // ---------- Community & direct messaging ----------
-export interface SocialUser { id: string; full_name: string; role: string; following?: boolean; followers_count?: number; }
+export interface SocialUser { id: string; full_name: string; role: string; following?: boolean; request_sent?: boolean; followers_count?: number; }
 export interface CommunityComment { id: string; content: string; created_at: string; author: SocialUser; }
 export interface CommunityPost { id: string; content: string; created_at: string; author: SocialUser; like_count: number; comment_count: number; liked_by_me: boolean; }
 export interface DirectConversation { id: string; other_user: SocialUser; last_message: string | null; last_message_at: string; unread_count: number; }
@@ -216,7 +216,7 @@ export async function communitySearchUsers(q = "") {
   return api.request<{items: SocialUser[]}>( "/api/community/users", { query: { q } });
 }
 export async function communityToggleFollow(userId: string) {
-  return api.request<{following: boolean; followers_count: number}>(`/api/community/users/${userId}/follow`, { method: "POST" });
+  return api.request<{following: boolean; request_sent: boolean; followers_count: number}>(`/api/community/users/${userId}/follow`, { method: "POST" });
 }
 export async function chatConversations() {
   return api.request<{items: DirectConversation[]}>("/api/chat/conversations");
