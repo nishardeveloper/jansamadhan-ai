@@ -1,4 +1,4 @@
-# JanSamadhan AI — Civic Grievance Platform (Demo / MVP)
+# JanSamadhan — Civic Grievance Platform (Demo / MVP)
 
 A citizen grievance-reporting platform for Indian civic issues (garbage, potholes,
 drainage, water supply, streetlights, electricity, sanitation) with an admin
