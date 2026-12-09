@@ -131,6 +131,17 @@ class UserFollow(Base):
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 
 
+class FollowRequest(Base):
+    __tablename__ = "follow_requests"
+    __table_args__ = (UniqueConstraint("requester_id", "target_id", name="uq_follow_request_pair"),)
+
+    id = Column(String, primary_key=True, default=gen_uuid)
+    requester_id = Column(String, ForeignKey("users.id"), nullable=False, index=True)
+    target_id = Column(String, ForeignKey("users.id"), nullable=False, index=True)
+    status = Column(String(20), default="pending", nullable=False, index=True)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+
+
 class Conversation(Base):
     __tablename__ = "conversations"
     __table_args__ = (UniqueConstraint("participant_one_id", "participant_two_id", name="uq_conversation_pair"),)
