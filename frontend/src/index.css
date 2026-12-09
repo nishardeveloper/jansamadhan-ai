@@ -674,3 +674,27 @@ button, .sidebar-link, .header-cta, .header-logout { touch-action: manipulation;
 @media (prefers-reduced-motion:reduce) {
   .app-sidebar,.landing-shortcut { transition:none !important; }
 }
+
+
+/* Admin account audit */
+.admin-audit-page { display:grid; gap:18px; color:var(--text-primary,#e8edf6); }
+.admin-audit-heading { display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; }
+.admin-audit-heading h2 { margin:5px 0; font-size:clamp(22px,3vw,30px); font-weight:700; }
+.admin-audit-heading p { margin:0; color:var(--text-muted,#9aa8ba); font-size:14px; }
+.admin-audit-tabs { display:flex; gap:8px; border-bottom:1px solid rgba(148,163,184,.2); }
+.admin-audit-tabs button { padding:12px 15px; color:#9aa8ba; border-bottom:2px solid transparent; font-size:13px; }
+.admin-audit-tabs button.active { color:#f4a340; border-color:#f4a340; }
+.admin-audit-tabs b { margin-left:6px; color:#e8edf6; }
+.admin-audit-toolbar { display:flex; gap:10px; align-items:center; max-width:560px; }
+.admin-audit-table-wrap { width:100%; overflow-x:auto; border:1px solid rgba(148,163,184,.18); border-radius:14px; background:rgba(12,20,34,.78); }
+.admin-audit-table { width:100%; min-width:760px; border-collapse:collapse; text-align:left; font-size:12px; }
+.admin-audit-table th { padding:13px 14px; color:#9aa8ba; font-weight:600; background:rgba(148,163,184,.07); white-space:nowrap; }
+.admin-audit-table td { padding:14px; color:#cbd5e1; border-top:1px solid rgba(148,163,184,.12); vertical-align:middle; }
+.admin-audit-table td strong,.admin-audit-table td small { display:block; }
+.admin-audit-table td strong { color:#f1f5f9; font-size:13px; }
+.admin-audit-table td small { color:#93a4b8; margin-top:4px; overflow-wrap:anywhere; }
+.audit-status { display:inline-flex; border-radius:99px; padding:4px 9px; font-size:11px; }
+.audit-status.active { color:#6ee7b7; background:rgba(16,185,129,.12); }
+.audit-status.inactive { color:#fca5a5; background:rgba(239,68,68,.12); }
+.admin-audit-empty,.admin-audit-note { color:#93a4b8; font-size:12px; padding:12px; }
+@media(max-width:640px) { .admin-audit-toolbar { align-items:stretch; flex-direction:column; } .admin-audit-tabs button { padding:10px 8px; font-size:12px; } }
