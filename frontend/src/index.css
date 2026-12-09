@@ -208,3 +208,12 @@ hr { border-color: #2a3b52; }
 [class*="bg-yellow-50"], [class*="bg-amber-50"], [class*="bg-emerald-50"] {
   filter: brightness(.72) saturate(1.12);
 }
+
+
+/* Final dark palette polish: prevent legacy light tokens from leaking into UI. */
+:root { color-scheme: dark; }
+.bg-ink { background-color: #172a43 !important; color: #edf3fb !important; }
+.bg-white, .bg-white\/50 { background-color: #142238 !important; }
+button:disabled { opacity: .72 !important; }
+button:disabled.bg-marigold { background-color: #b8752f !important; color: #101827 !important; }
+button:not(:disabled) { cursor: pointer; }
