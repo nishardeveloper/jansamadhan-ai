@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.deps import get_current_user
-from app.models import LoginHistory, RefreshToken, User, UserRole
+from app.models import LoginHistory, Notification, RefreshToken, User, UserRole
 from app.schemas import (
     PasswordResetConfirm, PasswordResetRequest, RefreshRequest, TokenPair,
     UserLogin, UserOut, UserRegister,
@@ -59,6 +59,9 @@ def login(payload: UserLogin, request: Request, db: Session = Depends(get_db)):
     forwarded = request.headers.get("x-forwarded-for", "")
     ip_address = forwarded.split(",")[0].strip() if forwarded else (request.client.host if request.client else None)
     db.add(LoginHistory(user_id=user.id, ip_address=ip_address, user_agent=(request.headers.get("user-agent") or "")[:300] or None))
+    for admin_user in db.query(User).filter(User.role == UserRole.ADMIN, User.is_active.is_(True)).all():
+        if admin_user.id != user.id:
+            db.add(Notification(user_id=admin_user.id, title="New user login", body=f"{user.full_name} ({user.email}) just signed in."))
     db.commit()
     return _issue_tokens(db, user)
 
