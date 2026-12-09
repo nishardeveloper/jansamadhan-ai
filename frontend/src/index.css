@@ -315,3 +315,55 @@ option { background: var(--js-panel); color: var(--js-text); }
   .content-frame > div { max-width: 100%; }
   .app-footer { row-gap: 12px; }
 }
+
+
+/* Living civic-tech atmosphere: animated aurora, subtle grid and signal sweep. */
+.app-shell { position: relative; isolation: isolate; overflow: clip; }
+.app-shell::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(ellipse at 76% 18%, rgba(36,112,145,.18), transparent 34%),
+    radial-gradient(ellipse at 48% 78%, rgba(33,123,91,.13), transparent 38%),
+    radial-gradient(ellipse at 94% 88%, rgba(205,119,42,.10), transparent 30%),
+    linear-gradient(125deg, #07101d 0%, #0a1728 48%, #091321 100%);
+  background-size: 150% 150%;
+  animation: civic-aurora 24s ease-in-out infinite alternate;
+}
+.app-shell::after {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  opacity: .16;
+  background-image: linear-gradient(rgba(100,157,190,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(100,157,190,.12) 1px, transparent 1px);
+  background-size: 54px 54px;
+  mask-image: linear-gradient(to bottom, black, transparent 88%);
+}
+.app-content { position: relative; }
+.content-frame { position: relative; }
+.app-header { backdrop-filter: blur(18px); background: rgba(13,26,44,.82) !important; }
+.app-footer { backdrop-filter: blur(18px); background: rgba(13,26,44,.88) !important; }
+.app-sidebar { background: rgba(8,19,34,.96) !important; }
+.footer-creator {
+  display: flex; flex-direction: column; gap: 2px; padding-left: 16px;
+  border-left: 1px solid var(--js-border); min-width: 0;
+}
+.creator-label { color: var(--js-green); font-size: 8px; font-weight: 800; letter-spacing: 1.4px; }
+.footer-creator strong { color: var(--js-text); font-size: 11px; letter-spacing: .1px; }
+.footer-creator a { color: var(--js-blue); font-size: 10px; font-weight: 600; white-space: nowrap; }
+.footer-creator a:hover { color: var(--js-orange); }
+.footer-creator a span { color: var(--js-orange); }
+@keyframes civic-aurora {
+  0% { background-position: 0% 20%; filter: hue-rotate(0deg); }
+  50% { background-position: 65% 80%; }
+  100% { background-position: 100% 10%; filter: hue-rotate(9deg); }
+}
+@media (max-width: 900px) {
+  .footer-creator { padding-left: 0; border-left: 0; }
+}
+@media (max-width: 700px) {
+  .app-footer { align-items: flex-start; }
+  .footer-creator { order: 4; width: 100%; }
+  .app-footer > a { margin-left: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell::before { animation: none; }
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}
