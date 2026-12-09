@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { Button } from "./ui";
+import * as api from "../api/endpoints";
+import type { NotificationItem } from "../api/endpoints";
 
 function BrandMark() {
   return (
@@ -36,6 +38,45 @@ export function Layout() {
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+  const [noticeOpen, setNoticeOpen] = useState(false);
+  const [toast, setToast] = useState<NotificationItem | null>(null);
+  const unread = notifications.filter(item => !item.is_read).length;
+  useEffect(() => {
+    if (!user) { setNotifications([]); return; }
+    let alive = true;
+    const load = async () => {
+      try {
+        const items = await api.listNotifications();
+        if (!alive) return;
+        setNotifications(previous => {
+          const known = new Set(previous.map(item => item.id));
+          const fresh = items.find(item => !item.is_read && !known.has(item.id));
+          if (fresh) {
+            setToast(fresh);
+            window.setTimeout(() => setToast(current => current?.id === fresh.id ? null : current), 5000);
+            if ("Notification" in window && Notification.permission === "granted") { try { new Notification(fresh.title, { body: fresh.body }); } catch {} }
+          }
+          return items;
+        });
+      } catch {}
+    };
+    void load();
+    const timer = window.setInterval(load, 4000);
+    return () => { alive = false; window.clearInterval(timer); };
+  }, [user?.id]);
+  async function openNotifications() {
+    setNoticeOpen(value => !value);
+    if ("Notification" in window && Notification.permission === "default") { try { await Notification.requestPermission(); } catch {} }
+  }
+  async function readNotification(item: NotificationItem) {
+    if (!item.is_read) {
+      try { await api.markNotificationRead(item.id); setNotifications(items => items.map(n => n.id === item.id ? {...n, is_read:true} : n)); } catch {}
+    }
+    if (/message/i.test(item.title)) navigate("/messages");
+    else if (/follow/i.test(item.title)) navigate("/community");
+    setNoticeOpen(false);
+  }
 
   async function handleLogout() {
     await logout();
@@ -67,7 +108,7 @@ export function Layout() {
           <BrandMark />
           <span className="brand-copy">
             <strong>JanSamadhan</strong>
-            <small>AI · CITIZEN SERVICES</small>
+            <small>CITIZEN SERVICES</small>
           </span>
         </Link>
 
@@ -130,6 +171,18 @@ export function Layout() {
             <span className="header-trust"><span className="live-dot" /> Public service demo</span>
             {user ? (
               <div className="account-area">
+                <div className="notification-wrap">
+                  <button className={unread ? "notification-bell has-unread" : "notification-bell"} onClick={() => void openNotifications()} aria-label="Notifications" aria-expanded={noticeOpen}>
+                    <span aria-hidden="true">♧</span>{unread > 0 && <i>{unread > 99 ? "99+" : unread}</i>}
+                  </button>
+                  {noticeOpen && <div className="notification-popover">
+                    <div className="notification-popover-head"><strong>Notifications</strong><small>{unread} unread</small></div>
+                    {notifications.length === 0 ? <p className="notification-empty">You are all caught up.</p> : notifications.slice(0,12).map(item =>
+                      <button key={item.id} className={item.is_read ? "notification-item" : "notification-item unread"} onClick={() => void readNotification(item)}>
+                        <b>{item.title}</b><span>{item.body}</span><small>{new Date(item.created_at).toLocaleString()}</small>
+                      </button>) }
+                  </div>}
+                </div>
                 <span className="avatar-circle">{(user.email || "U").slice(0, 1).toUpperCase()}</span>
                 <span className="account-email">{user.email}</span>
                 <Button variant="ghost" onClick={handleLogout} className="header-logout">Log out</Button>
@@ -140,6 +193,7 @@ export function Layout() {
           </div>
         </header>
 
+        {toast && user && <button className="notification-toast" onClick={() => void readNotification(toast)}><b>{toast.title}</b><span>{toast.body}</span></button>}
         <main className="app-content">
           <div className="content-frame">
             <Outlet />
