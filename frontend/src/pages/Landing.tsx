@@ -1,15 +1,5 @@
 import { Link } from "react-router-dom";
 import { Button } from "../components/ui";
-import { StatusBadge } from "../components/StatusBadge";
-
-const FEATURES = [
-  { icon: "🎙", tag: "VOICE FIRST", title: "Speak your complaint", body: "Describe the issue in Hindi or English. Voice input helps you report without typing long details.", tone: "orange" },
-  { icon: "✦", tag: "AI ASSIST", title: "Smarter categorization", body: "AI helps suggest a relevant category from your description, with the final details visible for review.", tone: "blue" },
-  { icon: "⌖", tag: "LOCATION AWARE", title: "Pin the exact place", body: "Add an address or use your current location with your permission to help identify the issue area.", tone: "green" },
-  { icon: "▤", tag: "TRANSPARENT", title: "Track every update", body: "Follow the complaint status and view its timeline instead of wondering what happened next.", tone: "yellow" },
-  { icon: "◎", tag: "COMMUNITY", title: "Spot nearby issues", body: "See possible similar reports and help reduce duplicate reporting while keeping control of your own submission.", tone: "purple" },
-  { icon: "▥", tag: "INSIGHTS", title: "Useful civic insights", body: "Explore issue trends and summaries through dashboards designed for citizens and administrators.", tone: "blue" },
-];
 
 function CityArtwork() {
   return (
