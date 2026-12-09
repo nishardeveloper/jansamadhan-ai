@@ -21,6 +21,8 @@ const GrievanceDetail = lazy(() => import("./pages/GrievanceDetail").then((m) =>
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard").then((m) => ({ default: m.AdminDashboard })));
 const AdminAnalytics = lazy(() => import("./pages/AdminAnalytics").then((m) => ({ default: m.AdminAnalytics })));
 const AdminUsers = lazy(() => import("./pages/AdminUsers").then((m) => ({ default: m.AdminUsers })));
+const Community = lazy(() => import("./pages/Community").then((m) => ({ default: m.Community })));
+const Messages = lazy(() => import("./pages/Messages").then((m) => ({ default: m.Messages })));
 
 function LazyPage({ children }: { children: React.ReactNode }) {
   return <Suspense fallback={<Spinner />}>{children}</Suspense>;
@@ -38,6 +40,8 @@ export default function App() {
           <Route path="privacy" element={<Privacy />} />
 
           <Route path="dashboard" element={<ProtectedRoute role="citizen"><CitizenDashboard /></ProtectedRoute>} />
+          <Route path="community" element={<ProtectedRoute><LazyPage><Community /></LazyPage></ProtectedRoute>} />
+          <Route path="messages" element={<ProtectedRoute><LazyPage><Messages /></LazyPage></ProtectedRoute>} />
           <Route path="submit" element={<ProtectedRoute role="citizen"><LazyPage><SubmitGrievance /></LazyPage></ProtectedRoute>} />
           <Route path="grievances/:id" element={<ProtectedRoute><LazyPage><GrievanceDetail /></LazyPage></ProtectedRoute>} />
 
