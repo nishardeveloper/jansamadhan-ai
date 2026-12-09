@@ -469,3 +469,119 @@ option { background: var(--js-panel); color: var(--js-text); }
 /* Final animation alignment for floating report card. */
 .quick-report-card { animation: float-card 5s ease-in-out infinite; }
 @keyframes float-card { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+
+/* ===== Final responsive design system: consistent type, spacing and overflow ===== */
+:root {
+  font-family: "IBM Plex Sans", "IBM Plex Sans Devanagari", system-ui, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  --js-bg: #0b1220;
+  --js-panel: #111e30;
+  --js-panel-raised: #16263b;
+  --js-border: #293b52;
+  --js-text: #e8eef7;
+  --js-muted: #9aabc0;
+}
+html { min-width: 320px; scroll-behavior: smooth; }
+body, #root { min-width: 320px; min-height: 100vh; }
+body { overflow-x: hidden; font-family: inherit; }
+*, *::before, *::after { box-sizing: border-box; }
+button, input, textarea, select { font-family: inherit; }
+h1, h2, h3, h4, h5, h6 {
+  font-family: "IBM Plex Sans", "IBM Plex Sans Devanagari", system-ui, sans-serif !important;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+p, label, a, button, small, span { overflow-wrap: anywhere; }
+img, svg, video, canvas { max-width: 100%; }
+.app-shell { min-height: 100vh; min-height: 100dvh; }
+.app-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #40536c transparent;
+}
+.app-main-column { min-width: 0; width: 0; }
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  min-width: 0;
+  min-height: 76px;
+  background: rgba(16, 28, 46, .94) !important;
+  border-bottom: 1px solid var(--js-border) !important;
+  backdrop-filter: blur(16px);
+}
+.header-left, .header-heading, .header-actions, .account-area { min-width: 0; }
+.header-heading h1 {
+  max-width: min(52vw, 560px);
+  font-size: clamp(17px, 1.5vw, 21px);
+  line-height: 1.25;
+  letter-spacing: -.35px;
+}
+.header-actions { flex-shrink: 0; }
+.account-email { max-width: clamp(90px, 16vw, 210px); }
+.app-content { min-width: 0; padding-block: clamp(20px, 3vw, 42px); }
+.content-frame { min-width: 0; }
+.app-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 22px;
+  min-width: 0;
+  padding-block: 18px;
+  background: rgba(16, 28, 46, .96) !important;
+}
+.app-footer p { flex: 1 1 240px; min-width: 0; line-height: 1.6; }
+.footer-creator { min-width: 0; }
+.footer-creator strong, .footer-creator a { overflow-wrap: anywhere; }
+.app-footer > a { margin-left: auto; }
+.sidebar-link { min-width: 0; }
+.sidebar-link > span:nth-child(2) { min-width: 0; line-height: 1.35; }
+.sidebar-help-card p { line-height: 1.65; }
+:where(button, a, input, textarea, select):focus-visible {
+  outline: 2px solid #65bce8;
+  outline-offset: 3px;
+}
+button, .sidebar-link, .header-cta, .header-logout { touch-action: manipulation; }
+.app-content, .content-frame { overflow-wrap: anywhere; }
+@media (max-width: 900px) {
+  .app-sidebar { position: fixed; top: 0; height: 100dvh; min-height: 100dvh; }
+  .app-header { padding-inline: clamp(14px, 2.5vw, 24px); }
+  .header-heading h1 { max-width: 42vw; }
+  .app-footer { align-items: flex-start; }
+}
+@media (max-width: 700px) {
+  .app-main-column { width: 100%; }
+  .app-header { min-height: 68px; gap: 8px; }
+  .header-left { flex: 1 1 auto; gap: 9px; }
+  .header-heading { min-width: 0; }
+  .header-heading h1 { max-width: 48vw; font-size: 16px; }
+  .header-actions { gap: 7px; }
+  .app-content { padding: 18px 14px 28px; }
+  .app-footer { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 12px; }
+  .footer-brand { grid-column: 1; }
+  .footer-creator { grid-column: 1 / -1; }
+  .app-footer p { grid-column: 1 / -1; order: 4; }
+  .app-footer > a { grid-column: 2; grid-row: 1; margin: 0; align-self: center; }
+  .footer-year { grid-column: 2; justify-self: end; }
+}
+@media (max-width: 390px) {
+  .header-eyebrow { letter-spacing: .8px; }
+  .header-heading h1 { max-width: 43vw; font-size: 15px; }
+  .header-cta { padding-inline: 9px !important; }
+  .header-logout { font-size: 10px !important; }
+  .app-content { padding-inline: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
