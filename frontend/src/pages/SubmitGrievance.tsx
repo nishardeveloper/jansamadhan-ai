@@ -170,13 +170,22 @@ export function SubmitGrievance() {
           </div>
 
           <div>
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <Label htmlFor="description" className="mb-0">Description (English or Hindi)</Label>
-              <button type="button" onClick={handleAiAssist} disabled={drafting}
-                      className="text-xs font-medium text-ink underline disabled:opacity-50">
-                {drafting ? "Drafting…" : "✦ AI assist: polish & categorize"}
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <select aria-label="Voice input language" value={voiceLanguage} onChange={(e) => setVoiceLanguage(e.target.value as "hi-IN" | "en-IN")} className="rounded-lg border border-slate-600 bg-slate-900 px-2 py-1 text-xs text-slate-100">
+                  <option value="hi-IN">Hindi voice</option><option value="en-IN">English voice</option>
+                </select>
+                <button type="button" onClick={startVoiceInput} disabled={listening} className="text-xs font-medium text-emerald-400 underline disabled:opacity-50">
+                  {listening ? "Listening…" : "🎙 Voice input"}
+                </button>
+                <button type="button" onClick={handleAiAssist} disabled={drafting}
+                        className="text-xs font-medium text-ink underline disabled:opacity-50">
+                  {drafting ? "Drafting…" : "✦ AI assist: polish & categorize"}
+                </button>
+              </div>
             </div>
+            {voiceNote && <p role="status" className="mt-1 text-xs text-emerald-400">{voiceNote}</p>}
             <TextArea id="description" required rows={5} className="mt-1" value={description}
                       onChange={(e) => setDescription(e.target.value)}
                       placeholder="Describe what's wrong, where, and for how long…" />
@@ -205,7 +214,13 @@ export function SubmitGrievance() {
           </div>
 
           <div>
-            <Label>Pin the exact location (optional)</Label>
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <Label className="mb-0">Pin the exact location (optional)</Label>
+              <Button type="button" variant="secondary" onClick={useMyLocation} disabled={locating}>
+                {locating ? "Finding location…" : "◎ Use my current location"}
+              </Button>
+            </div>
+            {locationNote && <p role="status" className="mb-2 text-xs text-emerald-400">{locationNote}</p>}
             <LocationPickerMap value={location} onChange={(lat, lng) => setLocation({ lat, lng })} />
             {location && (
               <label className="mt-2 flex items-start gap-2 text-sm text-slatewick">
