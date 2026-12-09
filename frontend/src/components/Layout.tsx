@@ -173,7 +173,7 @@ export function Layout() {
               <div className="account-area">
                 <div className="notification-wrap">
                   <button className={unread ? "notification-bell has-unread" : "notification-bell"} onClick={() => void openNotifications()} aria-label="Notifications" aria-expanded={noticeOpen}>
-                    <span aria-hidden="true">♧</span>{unread > 0 && <i>{unread > 99 ? "99+" : unread}</i>}
+                    <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>{unread > 0 && <i>{unread > 99 ? "99+" : unread}</i>}
                   </button>
                   {noticeOpen && <div className="notification-popover">
                     <div className="notification-popover-head"><strong>Notifications</strong><small>{unread} unread</small></div>
