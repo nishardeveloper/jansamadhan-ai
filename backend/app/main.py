@@ -10,7 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.config import get_settings
-from app.routers import admin, ai, analytics, auth, grievances, health, notifications
+from app.routers import admin, ai, analytics, auth, community, grievances, health, notifications
 
 settings = get_settings()
 
@@ -92,5 +92,5 @@ app.include_router(auth.router)
 app.include_router(grievances.router)
 app.include_router(admin.router)
 app.include_router(analytics.router)
-app.include_router(notifications.router)
+app.include_router(notifications.router)\napp.include_router(community.router)
 app.include_router(ai.router)
