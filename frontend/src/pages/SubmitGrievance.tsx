@@ -38,7 +38,34 @@ export function SubmitGrievance() {
   const [duplicates, setDuplicates] = useState<{ complaint_id: string; title: string; similarity: number }[] | null>(null);
   const [createdId, setCreatedId] = useState<string | null>(null);
 
-  function useMyLocation() {\n    if (!navigator.geolocation) { setLocationNote("Location is not supported by this browser."); return; }\n    setLocating(true); setLocationNote(null);\n    navigator.geolocation.getCurrentPosition(\n      (position) => { setLocation({ lat: position.coords.latitude, lng: position.coords.longitude }); setConsentLocation(false); setLocationNote("Location captured. Please confirm the consent checkbox before submitting."); setLocating(false); },\n      () => { setLocationNote("Could not access location. Allow location permission or pin it on the map."); setLocating(false); },\n      { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 },\n    );\n  }\n\n  function startVoiceInput() {\n    type SpeechResult = { transcript: string };\n    type SpeechEvent = { results: ArrayLike<ArrayLike<SpeechResult>> };\n    type SpeechRecognitionLike = { lang: string; interimResults: boolean; onresult: ((event: SpeechEvent) => void) | null; onerror: (() => void) | null; onend: (() => void) | null; start: () => void; };\n    const speechWindow = window as Window & { SpeechRecognition?: new () => SpeechRecognitionLike; webkitSpeechRecognition?: new () => SpeechRecognitionLike };\n    const Recognition = speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition;\n    if (!Recognition) { setVoiceNote("Voice typing is not supported here. Try the latest Chrome or Edge browser."); return; }\n    const recognition = new Recognition(); recognition.lang = voiceLanguage; recognition.interimResults = false;\n    recognition.onresult = (event) => {\n      const spoken = Array.from(event.results).map((result) => result[0].transcript).join(" ").trim();\n      if (spoken) { setDescription((current) => current ? `${current} ${spoken}` : spoken); setTitle((current) => current || spoken.slice(0, 70)); setVoiceNote("Voice added. Review the text and tap AI assist to polish it."); }\n    };\n    recognition.onerror = () => { setVoiceNote("Could not capture voice. Check microphone permission and try again."); setListening(false); };\n    recognition.onend = () => setListening(false);\n    try { recognition.start(); setListening(true); setVoiceNote("Listening… speak clearly, then pause."); } catch { setListening(false); setVoiceNote("Microphone is busy. Please try again."); }\n  }\n\n  function handleImageChange(e: React.ChangeEvent<HTMLInputElement>) {
+  function useMyLocation() {
+    if (!navigator.geolocation) { setLocationNote("Location is not supported by this browser."); return; }
+    setLocating(true); setLocationNote(null);
+    navigator.geolocation.getCurrentPosition(
+      (position) => { setLocation({ lat: position.coords.latitude, lng: position.coords.longitude }); setConsentLocation(false); setLocationNote("Location captured. Please confirm the consent checkbox before submitting."); setLocating(false); },
+      () => { setLocationNote("Could not access location. Allow location permission or pin it on the map."); setLocating(false); },
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 },
+    );
+  }
+
+  function startVoiceInput() {
+    type SpeechResult = { transcript: string };
+    type SpeechEvent = { results: ArrayLike<ArrayLike<SpeechResult>> };
+    type SpeechRecognitionLike = { lang: string; interimResults: boolean; onresult: ((event: SpeechEvent) => void) | null; onerror: (() => void) | null; onend: (() => void) | null; start: () => void; };
+    const speechWindow = window as Window & { SpeechRecognition?: new () => SpeechRecognitionLike; webkitSpeechRecognition?: new () => SpeechRecognitionLike };
+    const Recognition = speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition;
+    if (!Recognition) { setVoiceNote("Voice typing is not supported here. Try the latest Chrome or Edge browser."); return; }
+    const recognition = new Recognition(); recognition.lang = voiceLanguage; recognition.interimResults = false;
+    recognition.onresult = (event) => {
+      const spoken = Array.from(event.results).map((result) => result[0].transcript).join(" ").trim();
+      if (spoken) { setDescription((current) => current ? `${current} ${spoken}` : spoken); setTitle((current) => current || spoken.slice(0, 70)); setVoiceNote("Voice added. Review the text and tap AI assist to polish it."); }
+    };
+    recognition.onerror = () => { setVoiceNote("Could not capture voice. Check microphone permission and try again."); setListening(false); };
+    recognition.onend = () => setListening(false);
+    try { recognition.start(); setListening(true); setVoiceNote("Listening… speak clearly, then pause."); } catch { setListening(false); setVoiceNote("Microphone is busy. Please try again."); }
+  }
+
+  function handleImageChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0] ?? null;
     setImage(file);
     setImagePreview(file ? URL.createObjectURL(file) : null);
