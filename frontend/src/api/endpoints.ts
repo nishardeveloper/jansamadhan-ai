@@ -49,6 +49,7 @@ export async function confirmPasswordReset(reset_token: string, new_password: st
 export interface CreateGrievanceInput {
   title: string;
   description: string;
+  phone: string;
   category?: GrievanceCategory;
   area_name?: string;
   address_text?: string;
@@ -63,6 +64,7 @@ export async function createGrievance(input: CreateGrievanceInput) {
   const form = new FormData();
   form.set("title", input.title);
   form.set("description", input.description);
+  form.set("phone", input.phone);
   if (input.category) form.set("category", input.category);
   if (input.area_name) form.set("area_name", input.area_name);
   if (input.address_text) form.set("address_text", input.address_text);
@@ -102,6 +104,20 @@ export async function adminListGrievances(params: {
   area_name?: string; search?: string; page?: number; page_size?: number;
 } = {}) {
   return api.request<GrievanceList>("/api/admin/grievances", { query: params as Record<string, string> });
+}
+
+export interface AdminGrievanceDetails {
+  id: string; complaint_id: string; title: string; description: string; category: string; status: string; priority: string;
+  created_at: string; updated_at: string;
+  complainant: { full_name: string; email: string; phone: string | null };
+  submission_ip: string | null;
+  location: { area_name: string | null; address_text: string | null; latitude: number | null; longitude: number | null; consent_given: boolean; map_url: string | null };
+  evidence: { image_path: string | null; image_consent: boolean };
+  timeline: Array<{old_status: string | null; new_status: string; note: string | null; created_at: string}>;
+  insights: {priority: string; category_source: string; category_confidence: number | null; possible_duplicate: boolean; duplicate_confirmed: boolean};
+}
+export async function adminGetGrievanceDetails(id: string) {
+  return api.request<AdminGrievanceDetails>("/api/admin/grievances/" + id + "/details");
 }
 
 export async function adminListAdmins() {
