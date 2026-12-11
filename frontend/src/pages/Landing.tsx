@@ -42,13 +42,6 @@ export function Landing() {
         </div>
         <div className="hero-visual">
           <CityArtwork />
-          <div className="quick-report-card">
-            <div className="quick-report-top"><span>✦ QUICK REPORT</span><b>● READY</b></div>
-            <div className="quick-report-tabs"><span className="selected">🎙 Voice</span><span>▣ Photo</span><span>⌖ Map</span></div>
-            <div className="voice-orb"><span>🎙</span><i /><i /><i /><i /><i /></div>
-            <strong>Tap. Speak. Report.</strong>
-            <small>Hindi or English · Your choice</small>
-          </div>
           <div className="hero-float-chip chip-location"><span>⌖</span><div><b>Location ready</b><small>With your permission</small></div></div>
           <div className="hero-float-chip chip-ai"><span>✦</span><div><b>Smart guidance</b><small>Helpful category suggestions</small></div></div>
         </div>
