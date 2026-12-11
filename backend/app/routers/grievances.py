@@ -2,7 +2,7 @@ import uuid
 from pathlib import Path
 from typing import Optional
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile, status
 from geoalchemy2.elements import WKTElement  # still used by the /nearby query point
 from sqlalchemy import func
 from sqlalchemy.orm import Session
@@ -64,6 +64,7 @@ def _to_detail(g: Grievance, duplicates=None) -> GrievanceDetailOut:
 @router.post("", response_model=GrievanceDetailOut, status_code=status.HTTP_201_CREATED)
 def create_grievance(
     title: str = Form(..., min_length=4, max_length=200),
+    phone: str = Form(..., min_length=7, max_length=20),
     description: str = Form(..., min_length=10, max_length=4000),
     category: Optional[GrievanceCategory] = Form(default=None),
     area_name: Optional[str] = Form(default=None),
@@ -73,9 +74,13 @@ def create_grievance(
     consent_location: bool = Form(default=False),
     consent_image: bool = Form(default=False),
     image: Optional[UploadFile] = File(default=None),
+    request: Request,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    phone = phone.strip()
+    if not phone.replace("+", "").replace("-", "").replace(" ", "").isdigit():
+        raise HTTPException(status_code=422, detail="Enter a valid contact phone number")
     if latitude is not None and not (-90 <= latitude <= 90):
         raise HTTPException(status_code=422, detail="latitude must be between -90 and 90")
     if longitude is not None and not (-180 <= longitude <= 180):
@@ -109,6 +114,8 @@ def create_grievance(
     # here directly, and can't drift out of sync with latitude/longitude.
     grievance = Grievance(
         citizen_id=current_user.id,
+        complaint_phone=phone,
+        submission_ip=request.client.host if request.client else None,
         title=title,
         description=description,
         language_detected=language,
