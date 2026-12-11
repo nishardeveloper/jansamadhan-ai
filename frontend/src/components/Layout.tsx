@@ -138,7 +138,7 @@ export function Layout() {
           )}
           {user?.role === "admin" && (
             <>
-              <NavItem to="/admin" icon="▦" onNavigate={() => setMobileOpen(false)}>Admin overview</NavItem>
+              <NavItem to="/admin" icon="▦" onNavigate={() => setMobileOpen(false)}>Admin Console</NavItem>
               <NavItem to="/calendar" icon="▦" onNavigate={() => setMobileOpen(false)}>Sarkari calendar</NavItem>
               <NavItem to="/admin/analytics" icon="◫" onNavigate={() => setMobileOpen(false)}>Analytics</NavItem>
               <NavItem to="/admin/users" icon="♙" onNavigate={() => setMobileOpen(false)}>Users &amp; logins</NavItem>
@@ -197,6 +197,7 @@ export function Layout() {
                   </div>}
                 </div>
                 <span className="avatar-circle">{(user.email || "U").slice(0, 1).toUpperCase()}</span>
+                {user.role === "admin" && <Link to="/admin" className="header-admin-link">Admin Console ↗</Link>}
                 <span className="account-email">{user.email}</span>
                 <Button variant="ghost" onClick={handleLogout} className="header-logout">Log out</Button>
               </div>
