@@ -1,84 +1,30 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback,useEffect,useMemo,useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import * as api from "../api/endpoints";
-import type { DirectConversation, DirectMessage } from "../api/endpoints";
-
-function stamp(value: string) { return new Date(value).toLocaleString(); }
-
-export function Messages() {
-  const { user } = useAuth();
-  const [params] = useSearchParams();
-  const [conversations, setConversations] = useState<DirectConversation[]>([]);
-  const [selected, setSelected] = useState<string | null>(params.get("conversation"));
-  const [messages, setMessages] = useState<DirectMessage[]>([]);
-  const [draft, setDraft] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [showNewChat, setShowNewChat] = useState(false);
-  const [peopleQuery, setPeopleQuery] = useState("");
-  const [people, setPeople] = useState<api.SocialUser[]>([]);
-
-  const loadConversations = useCallback(async () => {
-    try { const result = await api.chatConversations(); setConversations(result.items); }
-    catch { setError("Conversations load nahi ho payi."); }
-    finally { setLoading(false); }
-  }, []);
-
-  const loadMessages = useCallback(async (id: string) => {
-    try { const result = await api.chatMessages(id); setMessages(result.items); }
-    catch { setError("Messages load nahi hue. Chat access verify karein."); }
-  }, []);
-
-  useEffect(() => { void loadConversations(); }, [loadConversations]);
-  useEffect(() => {
-    const userId = params.get("user");
-    if (!userId) return;
-    api.chatStartConversation(userId).then(async conversation => { await loadConversations(); setSelected(conversation.id); }).catch(() => setError("Could not start a conversation with that account."));
-  }, [params, loadConversations]);
-  useEffect(() => {
-    if (!showNewChat) return;
-    const timer = window.setTimeout(() => { api.communitySearchUsers(peopleQuery).then(result => setPeople(result.items)).catch(() => setPeople([])); }, 250);
-    return () => window.clearTimeout(timer);
-  }, [showNewChat, peopleQuery]);
-  useEffect(() => {
-    if (!selected) { setMessages([]); return; }
-    void loadMessages(selected);
-    const timer = window.setInterval(() => { void loadMessages(selected); void loadConversations(); }, 5000);
-    return () => window.clearInterval(timer);
-  }, [selected, loadMessages, loadConversations]);
-
-  async function send() {
-    const content = draft.trim();
-    if (!selected || !content) return;
-    try {
-      const sent = await api.chatSendMessage(selected, content);
-      setMessages(current => [...current, sent]); setDraft(""); void loadConversations();
-    } catch { setError("Message send nahi hua. Please retry."); }
-  }
-
-  async function startChat(userId: string) {
-    try {
-      const conversation = await api.chatStartConversation(userId);
-      await loadConversations(); setSelected(conversation.id); setShowNewChat(false); setError("");
-    } catch { setError("Chat start nahi ho payi. Please retry."); }
-  }
-
-  async function startNewChat() { setShowNewChat(value => !value); }
-
-  const active = conversations.find(item => item.id === selected);
-  return <div className="messages-page">
-    <div className="social-heading"><div><span className="section-kicker">PRIVATE MESSAGES</span><h2>Messages</h2><p>One-to-one private conversations between registered users.</p></div><button className="social-refresh" onClick={() => void startNewChat()}>＋ New chat</button></div>
-    {error && <div className="social-error" role="alert">{error}</div>}
-    <div className="chat-shell">
-      <aside className="chat-list"><h3>Conversations</h3>{showNewChat && <div className="chat-new-search"><input value={peopleQuery} onChange={e => setPeopleQuery(e.target.value)} placeholder="Find a citizen…" />{people.map(person => <button key={person.id} onClick={() => void startChat(person.id)}>{person.full_name}<span>Message →</span></button>)}</div>}{loading ? <p className="social-muted">Loading…</p> : conversations.map(item => <button key={item.id} className={selected === item.id ? "chat-list-item selected" : "chat-list-item"} onClick={() => setSelected(item.id)}><span className="social-avatar small">{item.other_user.full_name.slice(0,1).toUpperCase()}</span><span className="chat-list-copy"><b>{item.other_user.full_name}</b><small>{item.last_message || "Start a conversation"}</small></span>{item.unread_count > 0 && <i>{item.unread_count}</i>}</button>)}{!loading && conversations.length === 0 && <p className="social-muted">No chats yet. Start one from a citizen's profile.</p>}</aside>
-      <section className="chat-thread">
-        {!selected ? <div className="chat-placeholder"><span>✉</span><h3>Your messages</h3><p>Select a conversation to start chatting.</p></div> : <>
-          <header className="chat-thread-header"><div className="social-avatar small">{active?.other_user.full_name.slice(0,1).toUpperCase() || "U"}</div><div><b>{active?.other_user.full_name || "Conversation"}</b><small>Private chat</small></div></header>
-          <div className="chat-messages">{messages.map(message => <div key={message.id} className={message.sender.id === user?.id ? "chat-bubble mine" : "chat-bubble"}><p>{message.content}</p><small>{stamp(message.created_at)}{message.sender.id === user?.id && message.read_at ? " · Read" : ""}</small></div>)}</div>
-          <form className="chat-send" onSubmit={e => { e.preventDefault(); void send(); }}><input value={draft} maxLength={4000} onChange={e => setDraft(e.target.value)} placeholder="Write a message…" /><button disabled={!draft.trim()}>Send</button></form>
-        </>}
-      </section>
-    </div>
-  </div>;
+import type { DirectConversation,DirectMessage } from "../api/endpoints";
+const avatar=(name:string)=>(name||"U").trim().slice(0,1).toUpperCase();
+export function Messages(){
+ const {user}=useAuth(); const [params]=useSearchParams();
+ const [conversations,setConversations]=useState<DirectConversation[]>([]),[selected,setSelected]=useState<string|null>(params.get("conversation")),[messages,setMessages]=useState<DirectMessage[]>([]),[draft,setDraft]=useState(""),[loading,setLoading]=useState(true),[error,setError]=useState(""),[newChat,setNewChat]=useState(false),[query,setQuery]=useState(""),[people,setPeople]=useState<api.SocialUser[]>([]),[filter,setFilter]=useState(""),[mobile,setMobile]=useState(false);
+ const loadConversations=useCallback(async()=>{try{setConversations((await api.chatConversations()).items)}catch{setError("Conversations load nahi ho payi.")}finally{setLoading(false)}},[]);
+ const loadMessages=useCallback(async(id:string)=>{try{setMessages((await api.chatMessages(id)).items)}catch{setError("Messages load nahi hue.")}},[]);
+ useEffect(()=>{void loadConversations()},[loadConversations]);
+ useEffect(()=>{const id=params.get("user");if(id)api.chatStartConversation(id).then(async c=>{await loadConversations();setSelected(c.id);setMobile(true)}).catch(()=>setError("Chat start nahi ho payi."))},[params,loadConversations]);
+ useEffect(()=>{if(!newChat)return;const t=setTimeout(()=>api.communitySearchUsers(query).then(r=>setPeople(r.items)).catch(()=>setPeople([])),250);return()=>clearTimeout(t)},[newChat,query]);
+ useEffect(()=>{if(!selected){setMessages([]);return}void loadMessages(selected);const t=setInterval(()=>{void loadMessages(selected);void loadConversations()},4000);return()=>clearInterval(t)},[selected,loadMessages,loadConversations]);
+ const active=conversations.find(c=>c.id===selected),visible=useMemo(()=>conversations.filter(c=>c.other_user.full_name.toLowerCase().includes(filter.toLowerCase())),[conversations,filter]);
+ async function start(id:string){try{const c=await api.chatStartConversation(id);await loadConversations();setSelected(c.id);setMobile(true);setNewChat(false);setError("")}catch{setError("Chat start nahi ho payi.")}}
+ async function send(){if(!selected||!draft.trim())return;try{const m=await api.chatSendMessage(selected,draft.trim());setMessages(v=>v.some(x=>x.id===m.id)?v:[...v,m]);setDraft("");void loadConversations()}catch{setError("Message send nahi hua.")}}
+ return <div className={`dm-app ${mobile?"mobile-chat":""}`}>
+ <aside className="dm-inbox"><div className="dm-inbox-head"><span className="dm-kicker">JAN SAMADHAN SOCIAL · PRIVATE</span><div className="dm-title"><div><h2>Messages</h2><p>Stay connected with your community.</p></div><button onClick={()=>setNewChat(v=>!v)} aria-label="New chat">＋</button></div><label className="dm-search"><span>⌕</span><input value={filter} onChange={e=>setFilter(e.target.value)} placeholder="Search conversations"/></label>
+ {newChat&&<div className="dm-new"><b>New message</b><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Find a citizen…"/>{people.map(p=><button key={p.id} onClick={()=>void start(p.id)}><i>{avatar(p.full_name)}</i>{p.full_name}<span>→</span></button>)}</div>}</div>
+ <div className="dm-list-label">MESSAGES <span>{conversations.length}</span></div><div className="dm-list">{loading&&<p>Loading…</p>}{visible.map(c=><button key={c.id} className={selected===c.id?"dm-person active":"dm-person"} onClick={()=>{setSelected(c.id);setMobile(true)}}><i>{avatar(c.other_user.full_name)}</i><span><b>{c.other_user.full_name}</b><small>{c.last_message||"Say hello 👋"}</small></span><em>{c.unread_count>0?c.unread_count:""}</em></button>)}{!loading&&!visible.length&&<p className="dm-no-chats">No conversations yet. Start a chat to connect.</p>}</div>
+ <div className="dm-me"><i>{avatar(user?.full_name||"U")}</i><span><b>{user?.full_name}</b><small>Personal inbox</small></span><strong>●</strong></div></aside>
+ <section className="dm-thread">{error&&<div className="dm-error">{error}<button onClick={()=>setError("")}>×</button></div>}
+ {!selected?<div className="dm-empty"><div>✉<b>✦</b></div><h2>Your space to connect.</h2><p>Select a conversation or start a new one. Your private chats stay in one place.</p><button onClick={()=>setNewChat(true)}>＋ Start a conversation</button><small>PRIVATE ONE-TO-ONE CONVERSATIONS</small></div>:<>
+ <header className="dm-chat-head"><button className="dm-back" onClick={()=>setMobile(false)}>←</button><i>{avatar(active?.other_user.full_name||"U")}</i><span><b>{active?.other_user.full_name||"Conversation"}</b><small><em/> Private conversation</small></span><button className="dm-refresh" onClick={()=>void loadMessages(selected)}>↻</button></header>
+ <div className="dm-chat-note">THIS IS THE BEGINNING OF YOUR CONVERSATION</div><div className="dm-history">{messages.map(m=><div key={m.id} className={m.sender.id===user?.id?"dm-line mine":"dm-line"}>{m.sender.id!==user?.id&&<i>{avatar(m.sender.full_name)}</i>}<div><p>{m.content}</p><small>{new Date(m.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}{m.sender.id===user?.id&&m.read_at?" · Seen":""}</small></div></div>)}{!messages.length&&<p className="dm-first">No messages yet. Send a friendly hello 👋</p>}</div>
+ <form className="dm-send" onSubmit={e=>{e.preventDefault();void send()}}><input value={draft} onChange={e=>setDraft(e.target.value)} maxLength={4000} placeholder="Write a message…"/><button disabled={!draft.trim()}>➤</button></form><small className="dm-footnote">Be respectful. Keep personal information safe.</small>
+ </>}</section></div>
 }
