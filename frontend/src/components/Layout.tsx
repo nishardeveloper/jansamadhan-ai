@@ -40,36 +40,23 @@ export function Layout() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [noticeOpen, setNoticeOpen] = useState(false);
-  const [toast, setToast] = useState<NotificationItem | null>(null);
   const unread = notifications.filter(item => !item.is_read).length;
   useEffect(() => {
     if (!user) { setNotifications([]); return; }
     let alive = true;
     const load = async () => {
-      try {
-        const items = await api.listNotifications();
-        if (!alive) return;
-        const seenKey = "jansamadhan-notice-seen-" + user.id;
-        let seen: string[] = [];
-        try { seen = JSON.parse(sessionStorage.getItem(seenKey) || "[]"); } catch {}
-        const fresh = items.find(item => !item.is_read && !seen.includes(item.id));
-        if (fresh) {
-          seen.push(fresh.id);
-          try { sessionStorage.setItem(seenKey, JSON.stringify(seen.slice(-250))); } catch {}
-          setToast(fresh);
-          window.setTimeout(() => setToast(current => current?.id === fresh.id ? null : current), 5000);
-          if ("Notification" in window && Notification.permission === "granted") { try { new Notification(fresh.title, { body: fresh.body }); } catch {} }
-        }
-        setNotifications(items);
-      } catch {}
+      try { const items = await api.listNotifications(); if (alive) setNotifications(items); } catch {}
     };
     void load();
-    const timer = window.setInterval(load, 4000);
+    const timer = window.setInterval(load, 10000);
     return () => { alive = false; window.clearInterval(timer); };
   }, [user?.id]);
   async function openNotifications() {
-    setNoticeOpen(value => !value);
-    if ("Notification" in window && Notification.permission === "default") { try { await Notification.requestPermission(); } catch {} }
+    const opening = !noticeOpen;
+    setNoticeOpen(opening);
+    if (opening && unread > 0) {
+      try { await api.markAllNotificationsRead(); setNotifications(items => items.map(item => ({ ...item, is_read: true }))); } catch {}
+    }
   }
   async function readNotification(item: NotificationItem) {
     if (!item.is_read) {
@@ -184,16 +171,22 @@ export function Layout() {
             <span className="header-trust"><span className="live-dot" /> Public service demo</span>
             {user ? (
               <div className="account-area">
+                <nav className="header-quick-nav" aria-label="Workspace shortcuts">
+                  <Link to="/messages" className="header-quick-link"><span>✉</span><b>Messages</b></Link>
+                  <Link to="/community" className="header-quick-link"><span>▤</span><b>Posts</b></Link>
+                  <Link to={user.role === "admin" ? "/admin" : "/dashboard"} className="header-quick-link"><span>▣</span><b>Complaints</b></Link>
+                  {user.role === "admin" && <Link to="/admin" className="header-quick-link"><span>⌘</span><b>Admin</b></Link>}
+                </nav>
                 <div className="notification-wrap">
                   <button className={unread ? "notification-bell has-unread" : "notification-bell"} onClick={() => void openNotifications()} aria-label="Notifications" aria-expanded={noticeOpen}>
                     <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>{unread > 0 && <i>{unread > 99 ? "99+" : unread}</i>}
                   </button>
                   {noticeOpen && <div className="notification-popover">
-                    <div className="notification-popover-head"><div><strong>Notifications</strong><small>Account activity and updates</small></div><small className="notification-unread-label">{unread} unread</small></div>
-                    {notifications.length === 0 ? <p className="notification-empty">You are all caught up.</p> : notifications.slice(0,12).map(item =>
-                      <button key={item.id} className={item.is_read ? "notification-item" : "notification-item unread"} onClick={() => void readNotification(item)}>
+                    <div className="notification-popover-head"><div><strong>Notifications</strong><small>Updates since your previous visit</small></div><small className="notification-unread-label">{unread} unread</small></div>
+                    {notifications.length === 0 ? <p className="notification-empty">No new notifications. You are all caught up.</p> : notifications.slice(0,12).map(item =>
+                      <button key={item.id} className="notification-item read" onClick={() => void readNotification(item)}>
                         <b>{item.title}</b><span>{item.body}</span><small>{new Date(item.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</small>
-                      </button>) }
+                      </button>)}
                   </div>}
                 </div>
                 <span className="avatar-circle">{(user.email || "U").slice(0, 1).toUpperCase()}</span>
@@ -207,7 +200,6 @@ export function Layout() {
           </div>
         </header>
 
-        {toast && user && <button className="notification-toast" onClick={() => void readNotification(toast)}><b>{toast.title}</b><span>{toast.body}</span></button>}
         <main className="app-content">
           <div className="content-frame">
             <Outlet />
