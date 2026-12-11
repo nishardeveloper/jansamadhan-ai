@@ -169,6 +169,9 @@ export async function communityDecideFollowRequest(id: string, decision: "accept
 export async function markNotificationRead(id: string) {
   return api.request<NotificationItem>(`/api/notifications/${id}/read`, { method: "PATCH" });
 }
+export async function markAllNotificationsRead() {
+  return api.request<{updated: boolean}>("/api/notifications/read-all", { method: "PATCH" });
+}
 
 // ---------- AI assist ----------
 export async function draftComplaint(raw_text: string, target_language?: "en" | "hi") {
