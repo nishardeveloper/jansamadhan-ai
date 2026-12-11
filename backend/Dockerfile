@@ -11,7 +11,11 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
-RUN mkdir -p /app/app/uploads
+# Keep the complaint-contact migration explicitly present in the runtime image.
+COPY alembic/versions/20261211_complaint_contact.py /app/alembic/versions/20261211_complaint_contact.py
+RUN test -f /app/alembic/versions/20261211_complaint_contact.py \
+    && ls -la /app/alembic/versions \
+    && mkdir -p /app/app/uploads
 
 ENV PYTHONUNBUFFERED=1
 EXPOSE 8000
