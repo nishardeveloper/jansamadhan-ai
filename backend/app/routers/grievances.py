@@ -63,6 +63,7 @@ def _to_detail(g: Grievance, duplicates=None) -> GrievanceDetailOut:
 
 @router.post("", response_model=GrievanceDetailOut, status_code=status.HTTP_201_CREATED)
 def create_grievance(
+    request: Request,
     title: str = Form(..., min_length=4, max_length=200),
     phone: str = Form(..., min_length=7, max_length=20),
     description: str = Form(..., min_length=10, max_length=4000),
@@ -74,7 +75,6 @@ def create_grievance(
     consent_location: bool = Form(default=False),
     consent_image: bool = Form(default=False),
     image: Optional[UploadFile] = File(default=None),
-    request: Request,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
