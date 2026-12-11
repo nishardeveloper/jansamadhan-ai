@@ -62,9 +62,6 @@ export function Layout() {
     if (!item.is_read) {
       try { await api.markNotificationRead(item.id); setNotifications(items => items.map(n => n.id === item.id ? {...n, is_read:true} : n)); } catch {}
     }
-    const seenKey = "jansamadhan-notice-seen-" + (user?.id || "guest");
-    try { const seen: string[] = JSON.parse(sessionStorage.getItem(seenKey) || "[]"); if (!seen.includes(item.id)) seen.push(item.id); sessionStorage.setItem(seenKey, JSON.stringify(seen.slice(-250))); } catch {}
-    setToast(current => current?.id === item.id ? null : current);
     if (/message/i.test(item.title)) navigate("/messages");
     else if (/follow/i.test(item.title)) navigate("/community");
     setNoticeOpen(false);
