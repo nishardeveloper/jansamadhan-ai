@@ -852,3 +852,25 @@ button, .sidebar-link, .header-cta, .header-logout { touch-action: manipulation;
 @media(max-width:1120px){.header-quick-link{padding:7px 8px}.header-quick-link b{font-size:10px}.header-quick-nav{gap:2px}}
 @media(max-width:900px){.header-trust{display:none}.header-quick-link{padding:7px}.header-quick-link b{display:none}.header-quick-link span{font-size:17px}.header-quick-nav{gap:3px}}
 @media(max-width:600px){.header-actions{gap:6px}.header-quick-nav{padding:3px}.header-quick-link{padding:6px}.notification-bell{width:36px;height:36px}.notification-popover{position:fixed;top:68px;right:12px}}
+
+/* Header navigation spacing: keep shortcuts readable without crowding the account area. */
+.header-actions{min-width:0;gap:10px}
+.account-area{min-width:0;gap:9px}
+.header-quick-nav{gap:3px;padding:3px}
+.header-quick-link{gap:6px;padding:8px 9px;font-size:11px}
+.header-quick-link span{width:17px;font-size:14px}
+.header-quick-link b{font-size:10px;font-weight:650}
+@media(max-width:1180px){
+  .header-trust{display:none}
+  .header-quick-link{width:36px;height:36px;justify-content:center;padding:0}
+  .header-quick-link b{display:none}
+  .header-quick-link span{font-size:17px}
+  .account-area{gap:7px}
+  .account-email{max-width:135px}
+}
+@media(max-width:760px){
+  .header-actions{gap:5px}
+  .header-quick-nav{gap:1px}
+  .header-quick-link{width:32px;height:34px}
+  .account-area{gap:5px}
+}
