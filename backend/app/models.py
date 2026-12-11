@@ -170,6 +170,8 @@ class Grievance(Base):
     complaint_id = Column(String(30), unique=True, index=True, default=complaint_code, nullable=False)
 
     citizen_id = Column(String, ForeignKey("users.id"), nullable=False, index=True)
+    complaint_phone = Column(String(20), nullable=True)
+    submission_ip = Column(String(64), nullable=True)
     assigned_admin_id = Column(String, ForeignKey("users.id"), nullable=True, index=True)
 
     title = Column(String(200), nullable=False)
