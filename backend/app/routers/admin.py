@@ -58,6 +58,31 @@ def list_all_grievances(
     return GrievanceListOut(items=[GrievanceOut.model_validate(g) for g in items], total=total, page=page, page_size=page_size)
 
 
+@router.get("/grievances/{grievance_id}/details")
+def grievance_admin_details(grievance_id: str, db: Session = Depends(get_db), _admin: User = Depends(require_admin)):
+    g = db.query(Grievance).filter(Grievance.id == grievance_id).first()
+    if not g:
+        raise HTTPException(status_code=404, detail="Grievance not found")
+    citizen = g.citizen
+    return {
+        "id": g.id, "complaint_id": g.complaint_id, "title": g.title, "description": g.description,
+        "category": g.category.value, "status": g.status.value, "priority": g.priority.value,
+        "created_at": g.created_at, "updated_at": g.updated_at,
+        "complainant": {"full_name": citizen.full_name, "email": citizen.email, "phone": g.complaint_phone or citizen.phone},
+        "submission_ip": g.submission_ip,
+        "location": {"area_name": g.area_name, "address_text": g.address_text, "latitude": g.latitude,
+                     "longitude": g.longitude, "consent_given": g.consent_location,
+                     "map_url": ("https://www.google.com/maps?q=" + str(g.latitude) + "," + str(g.longitude))
+                     if g.latitude is not None and g.longitude is not None and g.consent_location else None},
+        "evidence": {"image_path": g.image_path if g.consent_image else None, "image_consent": g.consent_image},
+        "timeline": [{"old_status": h.old_status, "new_status": h.new_status, "note": h.note, "created_at": h.created_at}
+                     for h in sorted(g.history, key=lambda item: item.created_at)],
+        "insights": {"priority": g.priority.value, "category_source": g.category_source,
+                     "category_confidence": g.category_confidence, "possible_duplicate": bool(g.possible_duplicate_of),
+                     "duplicate_confirmed": g.duplicate_confirmed},
+    }
+
+
 @router.get("/admins", response_model=list[UserOut])
 def list_admins(db: Session = Depends(get_db), _admin: User = Depends(require_admin)):
     return db.query(User).filter(User.role == UserRole.ADMIN, User.is_active.is_(True)).all()
