@@ -17,6 +17,7 @@ export function SubmitGrievance() {
   const navigate = useNavigate();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [phone, setPhone] = useState("");
   const [category, setCategory] = useState<GrievanceCategory | "">("");
   const [areaName, setAreaName] = useState("");
   const [addressText, setAddressText] = useState("");
@@ -96,6 +97,7 @@ export function SubmitGrievance() {
     const next: Record<string, string> = {};
     if (title.trim().length < 4) next.title = "Give your complaint a short, clear title.";
     if (description.trim().length < 10) next.description = "Please describe the issue in a bit more detail.";
+    if (!/^[+]?[- 0-9]{7,20}$/.test(phone.trim())) next.phone = "Enter a valid phone number (7–20 digits).";
     if (location && !consentLocation) next.location = "Please confirm consent to attach this location.";
     if (image && !consentImage) next.image = "Please confirm consent to attach this photo.";
     setErrors(next);
@@ -108,7 +110,7 @@ export function SubmitGrievance() {
     setSubmitting(true);
     try {
       const result = await api.createGrievance({
-        title, description, category: category || undefined,
+        title, description, phone, category: category || undefined,
         area_name: areaName || undefined, address_text: addressText || undefined,
         latitude: location?.lat, longitude: location?.lng,
         consent_location: consentLocation, consent_image: consentImage, image,
@@ -163,6 +165,13 @@ export function SubmitGrievance() {
       <h1 className="font-display text-2xl font-semibold text-ink">Report an issue</h1>
       <Card className="mt-6 p-6">
         <form onSubmit={handleSubmit} noValidate className="space-y-5">
+          <div>
+            <Label htmlFor="complaintPhone">Contact phone number *</Label>
+            <TextField id="complaintPhone" type="tel" inputMode="tel" autoComplete="tel" required value={phone}
+              onChange={(e) => setPhone(e.target.value)} placeholder="Enter a phone number for complaint follow-up" />
+            <p className="mt-1 text-xs text-slatewick">Visible only to authorized administrators for complaint follow-up.</p>
+            <FieldError>{errors.phone}</FieldError>
+          </div>
           <div>
             <Label htmlFor="title">Title</Label>
             <TextField id="title" required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Overflowing garbage bin near the market" />
