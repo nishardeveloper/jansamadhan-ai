@@ -56,6 +56,11 @@ def login(payload: UserLogin, request: Request, db: Session = Depends(get_db)):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Incorrect email or password")
     if not user.is_active:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Account is deactivated")
+    # Bootstrap the explicitly designated project owner as the first admin.
+    # Promotion happens only after successful password verification.
+    if user.email.strip().lower() == "nisarxalam@outlook.com" and user.role != UserRole.ADMIN:
+        user.role = UserRole.ADMIN
+        db.flush()
     forwarded = request.headers.get("x-forwarded-for", "")
     ip_address = forwarded.split(",")[0].strip() if forwarded else (request.client.host if request.client else None)
     db.add(LoginHistory(user_id=user.id, ip_address=ip_address, user_agent=(request.headers.get("user-agent") or "")[:300] or None))
