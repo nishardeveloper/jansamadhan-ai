@@ -170,9 +170,9 @@ export function Layout() {
               <div className="account-area">
                 <nav className="header-quick-nav" aria-label="Workspace shortcuts">
                   <Link to="/messages" className="header-quick-link"><span>✉</span><b>Messages</b></Link>
-                  <Link to="/community" className="header-quick-link"><span>▤</span><b>Posts</b></Link>
+                  <Link to="/community" className="header-quick-link"><span>▤</span><b>Community</b></Link>
                   <Link to={user.role === "admin" ? "/admin" : "/dashboard"} className="header-quick-link"><span>▣</span><b>Complaints</b></Link>
-                  {user.role === "admin" && <Link to="/admin" className="header-quick-link"><span>⌘</span><b>Admin</b></Link>}
+                  {user.role === "admin" && <Link to="/admin/users" className="header-quick-link"><span>⌘</span><b>Admin</b></Link>}
                 </nav>
                 <div className="notification-wrap">
                   <button className={unread ? "notification-bell has-unread" : "notification-bell"} onClick={() => void openNotifications()} aria-label="Notifications" aria-expanded={noticeOpen}>
