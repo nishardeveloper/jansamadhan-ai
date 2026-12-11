@@ -52,10 +52,17 @@ def list_all_grievances(
         q = q.filter(Grievance.assigned_admin_id == assigned_admin_id)
     if search:
         like = f"%{search}%"
-        q = q.filter((Grievance.title.ilike(like)) | (Grievance.description.ilike(like)) | (Grievance.complaint_id.ilike(like)))
+        q = q.join(User, Grievance.citizen_id == User.id).filter(
+            (Grievance.title.ilike(like)) | (Grievance.description.ilike(like)) |
+            (Grievance.complaint_id.ilike(like)) | (User.full_name.ilike(like)) |
+            (User.email.ilike(like))
+        )
     total = q.count()
     items = q.order_by(Grievance.created_at.desc()).offset((page - 1) * page_size).limit(page_size).all()
-    return GrievanceListOut(items=[GrievanceOut.model_validate(g) for g in items], total=total, page=page, page_size=page_size)
+    return GrievanceListOut(
+        items=[GrievanceOut.model_validate(g).model_copy(update={"citizen_name": g.citizen.full_name}) for g in items],
+        total=total, page=page, page_size=page_size
+    )
 
 
 @router.get("/grievances/{grievance_id}/details")
