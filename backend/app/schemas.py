@@ -87,6 +87,7 @@ class DuplicateCandidateOut(BaseModel):
 class GrievanceOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: str
+    citizen_name: Optional[str] = None
     complaint_id: str
     title: str
     description: str
