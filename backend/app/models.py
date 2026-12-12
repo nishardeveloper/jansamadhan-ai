@@ -5,7 +5,7 @@ from datetime import datetime
 from geoalchemy2 import Geometry
 from geoalchemy2.elements import WKTElement
 from sqlalchemy import (
-    Boolean, Column, DateTime, Enum, Float, ForeignKey, Integer, String, Text, UniqueConstraint, event,
+    Boolean, Column, DateTime, Enum, Float, ForeignKey, Integer, LargeBinary, String, Text, UniqueConstraint, event,
 )
 from sqlalchemy.orm import relationship
 
@@ -193,6 +193,8 @@ class Grievance(Base):
     location_geom = Column(Geometry(geometry_type="POINT", srid=4326), nullable=True)
 
     image_path = Column(String(300), nullable=True)
+    image_data = Column(LargeBinary, nullable=True)
+    image_content_type = Column(String(50), nullable=True)
     consent_location = Column(Boolean, default=False, nullable=False)
     consent_image = Column(Boolean, default=False, nullable=False)
 
