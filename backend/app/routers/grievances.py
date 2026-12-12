@@ -89,11 +89,15 @@ def create_grievance(
         raise HTTPException(status_code=422, detail="consent_location must be true to attach a location")
 
     image_path = None
+    image_data = None
+    image_content_type = None
     cv_result = None
     if image is not None:
         if not consent_image:
             raise HTTPException(status_code=422, detail="consent_image must be true to attach a photo")
         image_path, contents = _save_upload(image)
+        image_data = contents
+        image_content_type = image.content_type
         cv_result = analyze_image(contents, image.content_type)
 
     language = detect_language(f"{title} {description}")
@@ -127,6 +131,8 @@ def create_grievance(
         latitude=latitude,
         longitude=longitude,
         image_path=image_path,
+        image_data=image_data,
+        image_content_type=image_content_type,
         consent_location=consent_location,
         consent_image=consent_image,
     )
