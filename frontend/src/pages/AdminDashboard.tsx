@@ -24,6 +24,8 @@ function Row({ g, admins, onChanged }: { g: Grievance; admins: User[]; onChanged
   const [rowError, setRowError] = useState<string | null>(null);
   const [details, setDetails] = useState<api.AdminGrievanceDetails | null>(null);
   const [detailsLoading, setDetailsLoading] = useState(false);
+  const [evidenceUrl, setEvidenceUrl] = useState<string | null>(null);
+  const [evidenceError, setEvidenceError] = useState<string | null>(null);
 
   async function run(action: () => Promise<unknown>) {
     setBusy(true);
@@ -37,6 +39,19 @@ function Row({ g, admins, onChanged }: { g: Grievance; admins: User[]; onChanged
       setBusy(false);
     }
   }
+
+  useEffect(() => {
+    let active = true;
+    if (details?.evidence.image_path && !evidenceUrl && !evidenceError) {
+      api.adminGetGrievanceEvidence(g.id).then(url => {
+        if (active) setEvidenceUrl(url);
+        else URL.revokeObjectURL(url);
+      }).catch(err => { if (active) setEvidenceError(err instanceof Error ? err.message : "Photo could not be loaded."); });
+    }
+    return () => { active = false; };
+  }, [details, g.id, evidenceUrl, evidenceError]);
+
+  useEffect(() => () => { if (evidenceUrl) URL.revokeObjectURL(evidenceUrl); }, [evidenceUrl]);
 
   async function toggleDetails() {
     const next = !expanded;
@@ -75,7 +90,7 @@ function Row({ g, admins, onChanged }: { g: Grievance; admins: User[]; onChanged
               <div><p className="text-xs uppercase tracking-wide text-slatewick">Submission IP</p><p className="mt-1 font-mono text-ink">{details.submission_ip || "Not recorded"}</p></div>
               <div><p className="text-xs uppercase tracking-wide text-slatewick">Submitted</p><p className="mt-1 text-ink">{new Date(details.created_at).toLocaleString()}</p></div>
               <div className="sm:col-span-2"><p className="text-xs uppercase tracking-wide text-slatewick">Location · consent {details.location.consent_given ? "given" : "not given"}</p><p className="mt-1 text-ink">{details.location.address_text || details.location.area_name || "No address supplied"}</p><p className="text-xs text-slatewick">{details.location.latitude != null && details.location.longitude != null ? details.location.latitude + ", " + details.location.longitude : "GPS coordinates not shared"}</p>{details.location.map_url && <a className="mt-1 inline-block text-emerald-400 underline" href={details.location.map_url} target="_blank" rel="noreferrer">Open map</a>}</div>
-              {details.evidence.image_path && <div className="sm:col-span-2"><p className="mb-2 text-xs uppercase tracking-wide text-slatewick">Photo evidence</p><a href={api.uploadUrl(details.evidence.image_path)} target="_blank" rel="noreferrer"><img src={api.uploadUrl(details.evidence.image_path)} alt="Complaint evidence" className="max-h-64 rounded-lg border border-slate-700 object-contain" /></a></div>}
+              {details.evidence.image_path && <div className="sm:col-span-2"><p className="mb-2 text-xs uppercase tracking-wide text-slatewick">Photo evidence</p>{evidenceUrl ? <a href={evidenceUrl} target="_blank" rel="noreferrer"><img src={evidenceUrl} alt="Complaint evidence" className="max-h-80 max-w-full rounded-lg border border-slate-700 object-contain" /></a> : <p className="text-xs text-slatewick">{evidenceError || "Loading complaint photo…"}</p>}</div>}
               <div className="sm:col-span-2"><p className="mb-2 text-xs uppercase tracking-wide text-slatewick">Insights</p><p className="text-ink">Priority: {details.insights.priority} · Category source: {details.insights.category_source} · Possible duplicate: {details.insights.possible_duplicate ? "Yes" : "No"}</p></div>
               <div className="sm:col-span-2"><p className="mb-2 text-xs uppercase tracking-wide text-slatewick">Complaint timeline</p><div className="space-y-2">{details.timeline.map((h, i) => <div key={i} className="border-l-2 border-emerald-500 pl-3"><p className="text-ink">{h.old_status ? h.old_status + " → " : ""}{h.new_status.replace("_", " ")}</p><p className="text-xs text-slatewick">{new Date(h.created_at).toLocaleString()} {h.note ? "· " + h.note : ""}</p></div>)}</div></div>
             </section>
