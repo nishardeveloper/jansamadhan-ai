@@ -2,6 +2,7 @@ from typing import Optional
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -63,6 +64,20 @@ def list_all_grievances(
         items=[GrievanceOut.model_validate(g).model_copy(update={"citizen_name": g.citizen.full_name}) for g in items],
         total=total, page=page, page_size=page_size
     )
+
+
+@router.get("/grievances/{grievance_id}/evidence")
+def grievance_admin_evidence(grievance_id: str, db: Session = Depends(get_db), _admin: User = Depends(require_admin)):
+    """Serve complaint evidence only to authenticated admins; bytes live in Postgres."""
+    g = db.query(Grievance).filter(Grievance.id == grievance_id).first()
+    if not g:
+        raise HTTPException(status_code=404, detail="Grievance not found")
+    if not g.consent_image:
+        raise HTTPException(status_code=404, detail="No consented photo was attached")
+    if not g.image_data:
+        raise HTTPException(status_code=404, detail="Photo is unavailable (legacy upload or missing file)")
+    return Response(content=bytes(g.image_data), media_type=g.image_content_type or "application/octet-stream",
+                    headers={"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"})
 
 
 @router.get("/grievances/{grievance_id}/details")
