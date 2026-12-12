@@ -119,6 +119,14 @@ export interface AdminGrievanceDetails {
 export async function adminGetGrievanceDetails(id: string) {
   return api.request<AdminGrievanceDetails>("/api/admin/grievances/" + id + "/details");
 }
+export async function adminGetGrievanceEvidence(id: string): Promise<string> {
+  const token = tokenStore.getAccess();
+  const response = await fetch(`${api.API_BASE_URL}/api/admin/grievances/${id}/evidence`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  if (!response.ok) throw new Error(response.status === 404 ? "No saved photo is available for this complaint." : "Could not load complaint photo.");
+  return URL.createObjectURL(await response.blob());
+}
 
 export async function adminListAdmins() {
   return api.request<User[]>("/api/admin/admins");
